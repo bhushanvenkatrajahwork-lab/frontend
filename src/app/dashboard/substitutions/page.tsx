@@ -1,0 +1,196 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { api } from '../../../services/api';
+import { HeartHandshake, AlertCircle, CalendarRange, Sparkles, RefreshCw } from 'lucide-react';
+
+export default function SubstitutionsPage() {
+  const [fairnessMetrics, setFairnessMetrics] = useState<any>(null);
+  const [substitutions, setSubstitutions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchMetricsAndSubs = async () => {
+    setLoading(true);
+    try {
+      const [metricsRes, subsRes] = await Promise.all([
+        api.get('/substitutions/fairness'),
+        api.get('/substitutions')
+      ]);
+      setFairnessMetrics(metricsRes.data);
+      setSubstitutions(subsRes.data);
+    } catch (err) {
+      console.error('Error fetching substitutions data', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMetricsAndSubs();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+
+  const teacherCredits = fairnessMetrics?.teacherCredits || [];
+  const fairnessScore = fairnessMetrics?.fairnessScore || 100;
+  const stdDev = fairnessMetrics?.stdDev || 0;
+
+  // Heuristic color gradient for fairness
+  const getFairnessColor = (score: number) => {
+    if (score >= 90) return 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30';
+    if (score >= 70) return 'text-amber-500 bg-amber-50 dark:bg-amber-950/20 border-amber-100 dark:border-amber-900/30';
+    return 'text-red-500 bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/30';
+  };
+
+  return (
+    <div className="space-y-8 font-sans">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold font-outfit text-gray-900 dark:text-white">Substitution Coordinator</h1>
+          <p className="text-gray-500 mt-1">Review workload balance ledgers, audit cover assignments, and inspect teacher credits.</p>
+        </div>
+        <button
+          onClick={fetchMetricsAndSubs}
+          className="flex items-center gap-2 bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-zinc-700 text-indigo-600 dark:text-indigo-400 px-4 py-2 rounded-xl text-sm font-semibold transition-premium"
+        >
+          <RefreshCw className="h-4 w-4" /> Refresh Logs
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* WORKLOAD DISTRIBUTION CHARTS */}
+        <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white font-outfit flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-indigo-600" /> Fairness Ledger
+            </h2>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getFairnessColor(fairnessScore)}`}>
+              Index: {fairnessScore}%
+            </span>
+          </div>
+
+          <p className="text-xs text-gray-500 leading-relaxed">
+            The platform allocates substitutions to the free teacher with the lowest credit balance (1 credit earned per coverage). A lower credit standard deviation denotes a more even distribution.
+          </p>
+
+          <div className="bg-gray-50 dark:bg-zinc-850/30 p-4 rounded-xl border border-gray-150 dark:border-zinc-800/40 grid grid-cols-2 gap-4 text-center">
+            <div>
+              <p className="text-[10px] uppercase font-bold text-gray-400">Total Teachers</p>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-1">{teacherCredits.length}</h3>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase font-bold text-gray-400">Std Dev (&sigma;)</p>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-1">{stdDev.toFixed(2)}</h3>
+            </div>
+          </div>
+
+          {/* Simple Visual Credits Meter */}
+          <div className="space-y-4 pt-2">
+            <h4 className="font-semibold text-xs text-gray-450 uppercase tracking-wider">Teacher Credit Balances</h4>
+            {teacherCredits.length === 0 ? (
+              <p className="text-gray-500 text-xs text-center">No teacher credit metrics available.</p>
+            ) : (
+              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+                {teacherCredits.map((item: any, idx: number) => {
+                  // Determine max credits for sizing bars
+                  const maxVal = Math.max(...teacherCredits.map((c: any) => c.credits), 1);
+                  const pct = Math.round((item.credits / maxVal) * 100);
+                  return (
+                    <div key={idx} className="space-y-1 text-xs">
+                      <div className="flex justify-between font-semibold">
+                        <span className="text-gray-700 dark:text-zinc-300">{item.name} ({item.employeeId})</span>
+                        <span className="text-indigo-650 dark:text-indigo-400 font-bold">{item.credits} Credits</span>
+                      </div>
+                      <div className="h-2 w-full bg-gray-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${pct}%` }}
+                          className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ACTIVE SUBSTITUTION ASSIGNMENTS TABLE */}
+        <div className="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-outfit flex items-center gap-2">
+            <HeartHandshake className="h-5 w-5 text-indigo-600" /> Active Allocations
+          </h2>
+
+          {substitutions.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-gray-500">
+              <CalendarRange className="h-10 w-10 text-gray-400 mb-2" />
+              <p className="font-semibold text-gray-900 dark:text-white">Registry Empty</p>
+              <p className="text-sm mt-1">No substitution assignments are currently active.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
+                    <th className="pb-3">Date</th>
+                    <th className="pb-3">Absent Teacher</th>
+                    <th className="pb-3">Substitute</th>
+                    <th className="pb-3">Slot Details</th>
+                    <th className="pb-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
+                  {substitutions.map((sub) => {
+                    const absTeacherUser = sub.teacherId as any;
+                    const subTeacher = sub.substituteId as any;
+                    const classObj = sub.classId as any;
+
+                    return (
+                      <tr key={sub._id}>
+                        <td className="py-4 text-gray-900 dark:text-white font-medium">
+                          {new Date(sub.date).toLocaleDateString()}
+                        </td>
+                        <td className="py-4 text-gray-500 font-semibold">
+                          {absTeacherUser?.employeeId}
+                        </td>
+                        <td className="py-4 text-gray-550">
+                          {subTeacher?.employeeId}
+                        </td>
+                        <td className="py-4 text-gray-500">
+                          Class {classObj ? `${classObj.grade}${classObj.section}` : 'N/A'}{' '}
+                          <span className="text-[10px] text-gray-400">P{sub.periodIndex + 1}</span>
+                        </td>
+                        <td className="py-4 text-right">
+                          <div className="flex flex-col items-end">
+                            <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                              sub.status === 'ACCEPTED' ? 'bg-green-50 text-green-700 dark:bg-green-950/20' :
+                              sub.status === 'REFUSED' ? 'bg-red-50 text-red-750 dark:bg-red-950/20' :
+                              'bg-amber-50 text-amber-700 dark:bg-amber-950/20'
+                            }`}>
+                              {sub.status}
+                            </span>
+                            {sub.status === 'REFUSED' && sub.refusalReason && (
+                              <span className="text-[9px] text-red-500 font-semibold mt-1 flex items-center gap-1">
+                                <AlertCircle className="h-2.5 w-2.5" /> {sub.refusalReason}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
