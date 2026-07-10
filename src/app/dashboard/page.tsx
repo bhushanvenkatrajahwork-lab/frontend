@@ -39,19 +39,19 @@ export default function DashboardOverview() {
     setLoading(true);
     try {
       if (user?.role === 'SCHOOL_ADMIN') {
-        const [teachers, classes, rooms, labs, depts] = await Promise.all([
+        const [teachers, classes, rooms, labs, subjects] = await Promise.all([
           api.get('/teachers'),
           api.get('/config/classes'),
           api.get('/config/rooms'),
           api.get('/config/labs'),
-          api.get('/config/departments')
+          api.get('/config/subjects')
         ]);
         setStats({
           teachers: teachers.data.length,
           classes: classes.data.length,
           rooms: rooms.data.length,
           labs: labs.data.length,
-          departments: depts.data.length
+          subjects: subjects.data.length
         });
       } else if (user?.role === 'PRINCIPAL') {
         const [analyticsRes, pendingRes, fairnessRes] = await Promise.all([
@@ -172,8 +172,8 @@ export default function DashboardOverview() {
               <CalendarRange className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Departments</p>
-              <h3 className="text-2xl font-bold mt-1 text-gray-900 dark:text-white">{stats?.departments || 0}</h3>
+              <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Subjects</p>
+              <h3 className="text-2xl font-bold mt-1 text-gray-900 dark:text-white">{stats?.subjects || 0}</h3>
             </div>
           </div>
         </div>

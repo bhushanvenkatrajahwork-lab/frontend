@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '../../../services/api';
-import { Plus, Sliders, Users, School, BookOpen, Layers, CheckCircle } from 'lucide-react';
+import { Plus, Sliders, Users, School, BookOpen, Layers, CheckCircle, Download, Upload, Info, FileSpreadsheet, AlertCircle, Edit, Trash2 } from 'lucide-react';
 
 export default function ConfigPage() {
   const [activeTab, setActiveTab] = useState('teachers');
@@ -17,6 +17,230 @@ export default function ConfigPage() {
   const [classes, setClasses] = useState<any[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
   const [labs, setLabs] = useState<any[]>([]);
+
+  // Bulk Upload States
+  const [teachersMode, setTeachersMode] = useState<'single' | 'bulk'>('single');
+  const [teachersFile, setTeachersFile] = useState<File | null>(null);
+  const [teachersPreview, setTeachersPreview] = useState<any[]>([]);
+
+  const [subjectsMode, setSubjectsMode] = useState<'single' | 'bulk'>('single');
+  const [subjectsFile, setSubjectsFile] = useState<File | null>(null);
+  const [subjectsPreview, setSubjectsPreview] = useState<any[]>([]);
+
+  const [spacesMode, setSpacesMode] = useState<'single' | 'bulk'>('single');
+  const [spacesFile, setSpacesFile] = useState<File | null>(null);
+  const [spacesPreview, setSpacesPreview] = useState<any[]>([]);
+
+  const [classesMode, setClassesMode] = useState<'single' | 'bulk'>('single');
+  const [classesFile, setClassesFile] = useState<File | null>(null);
+  const [classesPreview, setClassesPreview] = useState<any[]>([]);
+
+  // CSV Parsing Utility
+  const parseCSV = (text: string): string[][] => {
+    const lines = text.split(/\r?\n/);
+    return lines
+      .map(line => {
+        const row: string[] = [];
+        let inQuotes = false;
+        let currentValue = '';
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"') {
+            inQuotes = !inQuotes;
+          } else if (char === ',' && !inQuotes) {
+            row.push(currentValue.trim());
+            currentValue = '';
+          } else {
+            currentValue += char;
+          }
+        }
+        row.push(currentValue.trim());
+        return row.map(v => v.replace(/^"|"$/g, '').trim());
+      })
+      .filter(row => row.length > 0 && row.some(val => val !== ''));
+  };
+
+  // Download CSV Templates
+  const downloadCSVTemplate = (type: string) => {
+    let headers = '';
+    let sample = '';
+    let filename = '';
+
+    if (type === 'teachers') {
+      headers = 'Name,Employee ID,Email,Phone,Qualification,Password\n';
+      sample = 'Mrs. Jane Watson,EMP1024,jane@school.com,+12345678,"M.Sc. Mathematics, B.Ed.",Password123\nMr. Alan Turing,EMP1025,alan@school.com,+12345679,Ph.D. Computer Science,Password123';
+      filename = 'teachers_template.csv';
+    } else if (type === 'subjects') {
+      headers = 'Subject Code,Subject Name,Department Name,Weekly Periods,Type\n';
+      sample = 'MATH101,Discrete Mathematics,Mathematics,4,THEORY\nCS101,Intro to Programming,Computer Science,4,PRACTICAL\nCS102,Data Structures,Computer Science,5,COMBINED';
+      filename = 'subjects_template.csv';
+    } else if (type === 'spaces') {
+      headers = 'Room Number,Capacity,Type,Category\n';
+      sample = 'Room 302,30,CLASSROOM,CLASSROOM\nRoom 305,35,CLASSROOM,SMART_ROOM\nComputer Lab A,25,LABORATORY,COMPUTER\nPhysics Lab B,20,LABORATORY,PHYSICS';
+      filename = 'spaces_template.csv';
+    } else if (type === 'classes') {
+      headers = 'Grade,Section,Strength,Class Teacher ID,Subject Code,Teacher ID,Weekly Periods\n';
+      sample = '6,A,35,EMP1024,MATH101,EMP1024,4\n6,A,35,EMP1024,CS101,EMP1025,4\n6,B,30,EMP1025,MATH101,EMP1024,4';
+      filename = 'classes_template.csv';
+    }
+
+    const blob = new Blob([headers + sample], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Parse CSV File on Upload
+  const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (type === 'teachers') setTeachersFile(file);
+    else if (type === 'subjects') setSubjectsFile(file);
+    else if (type === 'spaces') setSpacesFile(file);
+    else if (type === 'classes') setClassesFile(file);
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target?.result as string;
+      if (!text) return;
+
+      const rawRows = parseCSV(text);
+      if (rawRows.length <= 1) {
+        triggerNotification('CSV file is empty or only contains headers', true);
+        return;
+      }
+
+      const dataRows = rawRows.slice(1);
+
+      if (type === 'teachers') {
+        const parsed = dataRows.map(row => ({
+          name: row[0] || '',
+          employeeId: row[1] || '',
+          email: row[2] || '',
+          phone: row[3] || '',
+          qualification: row[4] || '',
+          password: row[5] || 'Password123'
+        }));
+        setTeachersPreview(parsed);
+      } else if (type === 'subjects') {
+        const parsed = dataRows.map(row => ({
+          code: row[0] || '',
+          name: row[1] || '',
+          departmentName: row[2] || '',
+          weeklyRequirements: Number(row[3]) || 4,
+          type: (row[4] || 'THEORY').toUpperCase().trim()
+        }));
+        setSubjectsPreview(parsed);
+      } else if (type === 'spaces') {
+        const parsed = dataRows.map(row => ({
+          roomNumber: row[0] || '',
+          capacity: Number(row[1]) || 30,
+          type: (row[2] || 'CLASSROOM').toUpperCase().trim(),
+          category: (row[3] || 'CLASSROOM').toUpperCase().trim()
+        }));
+        setSpacesPreview(parsed);
+      } else if (type === 'classes') {
+        const classesMap: { [key: string]: any } = {};
+        dataRows.forEach(row => {
+          const grade = row[0] || '';
+          const section = row[1] || '';
+          const strength = Number(row[2]) || 30;
+          const classTeacherEmpId = row[3] || '';
+          const subjectCode = row[4] || '';
+          const teacherEmpId = row[5] || '';
+          const weeklyPeriods = Number(row[6]) || 4;
+
+          if (!grade || !section) return;
+
+          const key = `${grade}-${section}`.toUpperCase().trim();
+          if (!classesMap[key]) {
+            classesMap[key] = {
+              grade,
+              section: section.toUpperCase().trim(),
+              strength,
+              classTeacherEmpId: classTeacherEmpId || undefined,
+              subjectRequirements: []
+            };
+          }
+          if (subjectCode && teacherEmpId) {
+            classesMap[key].subjectRequirements.push({
+              subjectCode,
+              teacherEmpId,
+              weeklyPeriods
+            });
+          }
+        });
+        setClassesPreview(Object.values(classesMap));
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Submit parsed data to backend
+  const handleBulkSubmit = async (type: string) => {
+    setLoading(true);
+    setError('');
+    setMessage('');
+    try {
+      let url = '';
+      let payload: any[] = [];
+
+      if (type === 'teachers') {
+        url = '/teachers/bulk';
+        payload = teachersPreview;
+      } else if (type === 'subjects') {
+        url = '/config/subjects/bulk';
+        payload = subjectsPreview;
+      } else if (type === 'spaces') {
+        url = '/config/rooms-labs/bulk';
+        payload = spacesPreview;
+      } else if (type === 'classes') {
+        url = '/config/classes/bulk';
+        payload = classesPreview;
+      }
+
+      const res = await api.post(url, payload);
+      const { errors, message: successMessage } = res.data;
+
+      if (errors && errors.length > 0) {
+        const errorMsg = `${successMessage || 'Processed with errors.'}\nErrors:\n${errors.join('\n')}`;
+        triggerNotification(errorMsg, true);
+      } else {
+        triggerNotification(successMessage || 'Bulk data uploaded successfully.');
+      }
+
+      // Reset state
+      if (type === 'teachers') {
+        setTeachersFile(null);
+        setTeachersPreview([]);
+        setTeachersMode('single');
+      } else if (type === 'subjects') {
+        setSubjectsFile(null);
+        setSubjectsPreview([]);
+        setSubjectsMode('single');
+      } else if (type === 'spaces') {
+        setSpacesFile(null);
+        setSpacesPreview([]);
+        setSpacesMode('single');
+      } else if (type === 'classes') {
+        setClassesFile(null);
+        setClassesPreview([]);
+        setClassesMode('single');
+      }
+
+      fetchData();
+    } catch (err: any) {
+      triggerNotification(err.response?.data?.message || 'Error processing bulk upload', true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Input states
   // 1. Teacher Info
@@ -54,6 +278,13 @@ export default function ConfigPage() {
   const [cStrength, setCStrength] = useState(35);
   const [cRequirements, setCRequirements] = useState<any[]>([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false }]);
 
+  // Editing states
+  const [editingTeacherId, setEditingTeacherId] = useState<string | null>(null);
+  const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
+  const [editingRoomId, setEditingRoomId] = useState<string | null>(null);
+  const [editingLabId, setEditingLabId] = useState<string | null>(null);
+  const [editingClassId, setEditingClassId] = useState<string | null>(null);
+
   const fetchData = async () => {
     try {
       const [tRes, dRes, sRes, cRes, rRes, lRes] = await Promise.all([
@@ -65,7 +296,18 @@ export default function ConfigPage() {
         api.get('/config/labs')
       ]);
       setTeachers(tRes.data);
-      setDepartments(dRes.data);
+      
+      let depts = dRes.data;
+      if (depts.length === 0) {
+        // Auto-create a default General department to run subjects
+        const newDept = await api.post('/config/departments', { name: 'General' });
+        depts = [newDept.data];
+      }
+      setDepartments(depts);
+      if (depts.length > 0) {
+        setSDeptId(depts[0]._id);
+      }
+      
       setSubjects(sRes.data);
       setClasses(cRes.data);
       setRooms(rRes.data);
@@ -93,15 +335,27 @@ export default function ConfigPage() {
   const handleAddTeacher = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/teachers/onboard', {
-        name: tName,
-        email: tEmail,
-        password: tPassword,
-        employeeId: tEmpId,
-        qualification: tQual,
-        phone: tPhone
-      });
-      triggerNotification('Teacher onboarded successfully');
+      if (editingTeacherId) {
+        await api.put(`/teachers/${editingTeacherId}`, {
+          name: tName,
+          email: tEmail,
+          employeeId: tEmpId,
+          qualification: tQual,
+          phone: tPhone
+        });
+        triggerNotification('Teacher updated successfully');
+        setEditingTeacherId(null);
+      } else {
+        await api.post('/teachers/onboard', {
+          name: tName,
+          email: tEmail,
+          password: tPassword,
+          employeeId: tEmpId,
+          qualification: tQual,
+          phone: tPhone
+        });
+        triggerNotification('Teacher onboarded successfully');
+      }
       setTName('');
       setTEmail('');
       setTEmpId('');
@@ -109,7 +363,7 @@ export default function ConfigPage() {
       setTPhone('');
       fetchData();
     } catch (err: any) {
-      triggerNotification(err.response?.data?.message || 'Error onboarding teacher', true);
+      triggerNotification(err.response?.data?.message || 'Error saving teacher', true);
     }
   };
 
@@ -128,44 +382,72 @@ export default function ConfigPage() {
   const handleAddSubject = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/config/subjects', {
-        name: sName,
-        code: sCode,
-        departmentId: sDeptId,
-        weeklyRequirements: sWeeklyReq,
-        type: sType
-      });
-      triggerNotification('Subject added');
+      if (editingSubjectId) {
+        await api.put(`/config/subjects/${editingSubjectId}`, {
+          name: sName,
+          code: sCode,
+          departmentId: sDeptId,
+          weeklyRequirements: sWeeklyReq,
+          type: sType
+        });
+        triggerNotification('Subject updated successfully');
+        setEditingSubjectId(null);
+      } else {
+        await api.post('/config/subjects', {
+          name: sName,
+          code: sCode,
+          departmentId: sDeptId,
+          weeklyRequirements: sWeeklyReq,
+          type: sType
+        });
+        triggerNotification('Subject added');
+      }
       setSName('');
       setSCode('');
-      setSDeptId('');
+      if (departments.length > 0) {
+        setSDeptId(departments[0]._id);
+      } else {
+        setSDeptId('');
+      }
       fetchData();
     } catch (err: any) {
-      triggerNotification('Error adding subject', true);
+      triggerNotification('Error saving subject', true);
     }
   };
 
   const handleAddRoom = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/config/rooms', { roomNumber: rNumber, capacity: rCapacity, roomType: rType });
-      triggerNotification('Classroom added');
+      if (editingRoomId) {
+        await api.put(`/config/rooms/${editingRoomId}`, { roomNumber: rNumber, capacity: rCapacity, roomType: rType });
+        triggerNotification('Classroom updated successfully');
+        setEditingRoomId(null);
+      } else {
+        await api.post('/config/rooms', { roomNumber: rNumber, capacity: rCapacity, roomType: rType });
+        triggerNotification('Classroom added');
+      }
       setRNumber('');
       fetchData();
     } catch (err: any) {
-      triggerNotification('Error adding classroom', true);
+      triggerNotification('Error saving classroom', true);
     }
   };
 
   const handleAddLab = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/config/labs', { roomNumber: lNumber, capacity: lCapacity, roomType: lType });
-      triggerNotification('Laboratory added');
+      if (editingLabId) {
+        await api.put(`/config/labs/${editingLabId}`, { roomNumber: lNumber, capacity: lCapacity, roomType: lType });
+        triggerNotification('Laboratory updated successfully');
+        setEditingLabId(null);
+      } else {
+        await api.post('/config/labs', { roomNumber: lNumber, capacity: lCapacity, roomType: lType });
+        triggerNotification('Laboratory added');
+      }
       setLNumber('');
       fetchData();
     } catch (err: any) {
-      triggerNotification('Error adding laboratory', true);
+      triggerNotification('Error saving laboratory', true);
     }
   };
 
@@ -179,21 +461,33 @@ export default function ConfigPage() {
         return;
       }
 
-      await api.post('/config/classes', {
-        grade: cGrade,
-        section: cSection,
-        classTeacherId: cTeacherId || undefined,
-        strength: cStrength,
-        subjectRequirements: validReqs
-      });
-      triggerNotification('Grade section onboarded successfully');
+      if (editingClassId) {
+        await api.put(`/config/classes/${editingClassId}`, {
+          grade: cGrade,
+          section: cSection,
+          classTeacherId: cTeacherId || undefined,
+          strength: cStrength,
+          subjectRequirements: validReqs
+        });
+        triggerNotification('Grade section updated successfully');
+        setEditingClassId(null);
+      } else {
+        await api.post('/config/classes', {
+          grade: cGrade,
+          section: cSection,
+          classTeacherId: cTeacherId || undefined,
+          strength: cStrength,
+          subjectRequirements: validReqs
+        });
+        triggerNotification('Grade section onboarded successfully');
+      }
       setCGrade('');
       setCSection('');
       setCTeacherId('');
       setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false }]);
       fetchData();
     } catch (err: any) {
-      triggerNotification(err.response?.data?.message || 'Error adding grade section', true);
+      triggerNotification(err.response?.data?.message || 'Error saving grade section', true);
     }
   };
 
@@ -210,6 +504,156 @@ export default function ConfigPage() {
 
   const removeRequirementRow = (index: number) => {
     setCRequirements(cRequirements.filter((_, i) => i !== index));
+  };
+
+  const startEditTeacher = (teacher: any) => {
+    setEditingTeacherId(teacher._id);
+    setTName(teacher.userId?.name || '');
+    setTEmail(teacher.userId?.email || '');
+    setTEmpId(teacher.employeeId || '');
+    setTQual(teacher.qualification || '');
+    setTPhone(teacher.phone || '');
+    setTeachersMode('single');
+  };
+
+  const cancelEditTeacher = () => {
+    setEditingTeacherId(null);
+    setTName('');
+    setTEmail('');
+    setTEmpId('');
+    setTQual('');
+    setTPhone('');
+  };
+
+  const startEditSubject = (subject: any) => {
+    setEditingSubjectId(subject._id);
+    setSName(subject.name || '');
+    setSCode(subject.code || '');
+    setSDeptId(subject.departmentId?._id || subject.departmentId || '');
+    setSWeeklyReq(subject.weeklyRequirements || 4);
+    setSType(subject.type || 'THEORY');
+    setSubjectsMode('single');
+  };
+
+  const cancelEditSubject = () => {
+    setEditingSubjectId(null);
+    setSName('');
+    setSCode('');
+    if (departments.length > 0) {
+      setSDeptId(departments[0]._id);
+    } else {
+      setSDeptId('');
+    }
+  };
+
+  const startEditRoom = (room: any) => {
+    setEditingRoomId(room._id);
+    setRNumber(room.roomNumber || '');
+    setRCapacity(room.capacity || 30);
+    setRType(room.roomType || 'CLASSROOM');
+    setSpacesMode('single');
+  };
+
+  const cancelEditRoom = () => {
+    setEditingRoomId(null);
+    setRNumber('');
+    setRCapacity(30);
+    setRType('CLASSROOM');
+  };
+
+  const startEditLab = (lab: any) => {
+    setEditingLabId(lab._id);
+    setLNumber(lab.roomNumber || '');
+    setLCapacity(lab.capacity || 25);
+    setLType(lab.roomType || 'COMPUTER');
+    setSpacesMode('single');
+  };
+
+  const cancelEditLab = () => {
+    setEditingLabId(null);
+    setLNumber('');
+    setLCapacity(25);
+    setLType('COMPUTER');
+  };
+
+  const startEditClass = (cls: any) => {
+    setEditingClassId(cls._id);
+    setCGrade(cls.grade || '');
+    setCSection(cls.section || '');
+    setCTeacherId(cls.classTeacherId?._id || cls.classTeacherId || '');
+    setCStrength(cls.strength || 35);
+    setCRequirements(cls.subjectRequirements.map((r: any) => ({
+      subjectId: r.subjectId?._id || r.subjectId || '',
+      teacherId: r.teacherId?._id || r.teacherId || '',
+      weeklyPeriods: r.weeklyPeriods || 4,
+      labRequired: r.labRequired || false
+    })));
+    setClassesMode('single');
+  };
+
+  const cancelEditClass = () => {
+    setEditingClassId(null);
+    setCGrade('');
+    setCSection('');
+    setCTeacherId('');
+    setCStrength(35);
+    setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false }]);
+  };
+
+  // --- DELETE HANDLERS ---
+  const handleDeleteTeacher = async (id: string, name: string) => {
+    if (!window.confirm(`Delete teacher "${name}"? This will also remove their login account. This cannot be undone.`)) return;
+    try {
+      await api.delete(`/teachers/${id}`);
+      triggerNotification('Teacher deleted successfully');
+      fetchData();
+    } catch (err: any) {
+      triggerNotification(err.response?.data?.message || 'Error deleting teacher', true);
+    }
+  };
+
+  const handleDeleteSubject = async (id: string, name: string) => {
+    if (!window.confirm(`Delete subject "${name}"? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/config/subjects/${id}`);
+      triggerNotification('Subject deleted successfully');
+      fetchData();
+    } catch (err: any) {
+      triggerNotification(err.response?.data?.message || 'Error deleting subject', true);
+    }
+  };
+
+  const handleDeleteRoom = async (id: string, name: string) => {
+    if (!window.confirm(`Delete classroom "${name}"? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/config/rooms/${id}`);
+      triggerNotification('Classroom deleted successfully');
+      fetchData();
+    } catch (err: any) {
+      triggerNotification(err.response?.data?.message || 'Error deleting classroom', true);
+    }
+  };
+
+  const handleDeleteLab = async (id: string, name: string) => {
+    if (!window.confirm(`Delete laboratory "${name}"? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/config/labs/${id}`);
+      triggerNotification('Laboratory deleted successfully');
+      fetchData();
+    } catch (err: any) {
+      triggerNotification(err.response?.data?.message || 'Error deleting laboratory', true);
+    }
+  };
+
+  const handleDeleteClass = async (id: string, grade: string, section: string) => {
+    if (!window.confirm(`Delete Class ${grade}${section}? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/config/classes/${id}`);
+      triggerNotification('Class deleted successfully');
+      fetchData();
+    } catch (err: any) {
+      triggerNotification(err.response?.data?.message || 'Error deleting class', true);
+    }
   };
 
   return (
@@ -234,7 +678,7 @@ export default function ConfigPage() {
       <div className="flex bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-1.5 rounded-xl shadow-sm overflow-x-auto max-w-full">
         {[
           { id: 'teachers', name: 'Teachers', icon: Users },
-          { id: 'curriculum', name: 'Departments & Subjects', icon: BookOpen },
+          { id: 'curriculum', name: 'Subjects', icon: BookOpen },
           { id: 'rooms', name: 'Classrooms & Labs', icon: School },
           { id: 'classes', name: 'Grade Classes', icon: Layers }
         ].map((tab) => {
@@ -263,62 +707,173 @@ export default function ConfigPage() {
         {activeTab === 'teachers' && (
           <>
             {/* Input Form Column */}
-            <form onSubmit={handleAddTeacher} className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-4">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2 font-outfit">
-                <Plus className="h-5 w-5 text-indigo-600" /> Register Teacher
-              </h2>
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Teacher Name</label>
-                <input
-                  type="text" required placeholder="Mrs. Jane Watson" value={tName} onChange={(e) => setTName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Employee ID</label>
-                  <input
-                    type="text" required placeholder="EMP1024" value={tEmpId} onChange={(e) => setTEmpId(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Phone</label>
-                  <input
-                    type="text" placeholder="+12345678" value={tPhone} onChange={(e) => setTPhone(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Email</label>
-                <input
-                  type="email" required placeholder="jane@school.com" value={tEmail} onChange={(e) => setTEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Qualification</label>
-                <input
-                  type="text" placeholder="M.Sc. Mathematics, B.Ed." value={tQual} onChange={(e) => setTQual(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Temp Portal Password</label>
-                <input
-                  type="text" placeholder="Password123" value={tPassword} onChange={(e) => setTPassword(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                />
+            <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+              {/* Header and Toggle */}
+              <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-3">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit">
+                  {editingTeacherId ? (
+                    <>
+                      <Edit className="h-5 w-5 text-indigo-600" /> Edit Teacher Details
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-5 w-5 text-indigo-600" /> Onboard Teacher
+                    </>
+                  )}
+                </h2>
+                {!editingTeacherId && (
+                  <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[11px] font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setTeachersMode('single')}
+                      className={`px-3 py-1 rounded-md transition-all ${teachersMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                    >
+                      Single
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTeachersMode('bulk')}
+                      className={`px-3 py-1 rounded-md transition-all ${teachersMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                    >
+                      Bulk CSV
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <button
-                type="submit"
-                className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium mt-6"
-              >
-                Register Teacher
-              </button>
-            </form>
+              {teachersMode === 'single' ? (
+                <form onSubmit={handleAddTeacher} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Teacher Name</label>
+                    <input
+                      type="text" required placeholder="Mrs. Jane Watson" value={tName} onChange={(e) => setTName(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Employee ID</label>
+                      <input
+                        type="text" required placeholder="EMP1024" value={tEmpId} onChange={(e) => setTEmpId(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Phone</label>
+                      <input
+                        type="text" placeholder="+12345678" value={tPhone} onChange={(e) => setTPhone(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Email</label>
+                    <input
+                      type="email" required placeholder="jane@school.com" value={tEmail} onChange={(e) => setTEmail(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Qualification</label>
+                    <input
+                      type="text" placeholder="M.Sc. Mathematics, B.Ed." value={tQual} onChange={(e) => setTQual(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+                  {!editingTeacherId && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Temp Portal Password</label>
+                      <input
+                        type="text" placeholder="Password123" value={tPassword} onChange={(e) => setTPassword(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                  )}
+
+                  {editingTeacherId ? (
+                    <div className="flex gap-3 mt-6">
+                      <button
+                        type="submit"
+                        className="flex-1 bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium"
+                      >
+                        Save Changes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={cancelEditTeacher}
+                        className="px-4 py-2.5 border border-gray-250 text-gray-700 dark:text-zinc-300 dark:border-zinc-700 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="submit"
+                      className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium mt-6"
+                    >
+                      Register Teacher
+                    </button>
+                  )}
+                </form>
+              ) : (
+                <div className="space-y-5">
+                  <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-xl text-xs space-y-2">
+                    <p className="font-semibold text-indigo-900 dark:text-indigo-400 flex items-center gap-1.5">
+                      <Info className="h-4 w-4 shrink-0" /> CSV Template Instructions
+                    </p>
+                    <p className="text-gray-650 dark:text-gray-400">
+                      Upload a CSV file containing: <strong>Name, Employee ID, Email, Phone, Qualification, Password</strong> in the exact order.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => downloadCSVTemplate('teachers')}
+                      className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Download Sample CSV
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Select CSV File</label>
+                    <div className="border-2 border-dashed border-gray-200 dark:border-zinc-800 hover:border-indigo-500 dark:hover:border-indigo-500/50 p-6 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-premium relative">
+                      <input
+                        type="file"
+                        accept=".csv"
+                        onChange={(e) => handleCSVUpload(e, 'teachers')}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      <FileSpreadsheet className="h-8 w-8 text-gray-400" />
+                      <span className="text-sm font-semibold text-gray-600 dark:text-zinc-400">
+                        {teachersFile ? teachersFile.name : 'Click or drag CSV file here'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {teachersPreview.length > 0 && (
+                    <div className="bg-gray-50 dark:bg-zinc-800/10 border border-gray-150 dark:border-zinc-850 p-3 rounded-xl max-h-[150px] overflow-y-auto">
+                      <p className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">Parsed Preview ({teachersPreview.length} rows):</p>
+                      <ul className="text-[11px] text-gray-500 divide-y divide-gray-100 dark:divide-zinc-850">
+                        {teachersPreview.slice(0, 5).map((row, idx) => (
+                          <li key={idx} className="py-1 text-left">
+                            {row.name} ({row.employeeId}) - {row.email}
+                          </li>
+                        ))}
+                        {teachersPreview.length > 5 && <li className="py-1 text-gray-400 italic text-left">and {teachersPreview.length - 5} more rows...</li>}
+                      </ul>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={!teachersFile || loading}
+                    onClick={() => handleBulkSubmit('teachers')}
+                    className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {loading ? 'Uploading...' : `Upload ${teachersPreview.length || ''} Teachers`}
+                  </button>
+                </div>
+              )}
+            </div>
 
             {/* List Column */}
             <div className="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
@@ -330,7 +885,8 @@ export default function ConfigPage() {
                       <th className="pb-2">Name</th>
                       <th className="pb-2">Employee ID</th>
                       <th className="pb-2">Qualification</th>
-                      <th className="pb-2 text-right">Status</th>
+                      <th className="pb-2 text-center">Status</th>
+                      <th className="pb-2 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
@@ -341,10 +897,26 @@ export default function ConfigPage() {
                         </td>
                         <td className="py-3 text-gray-500">{t.employeeId}</td>
                         <td className="py-3 text-gray-500">{t.qualification || 'N/A'}</td>
-                        <td className="py-3 text-right">
+                        <td className="py-3 text-center">
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-green-50 text-green-700 dark:bg-green-950/20">
                             {(t.userId as any)?.status}
                           </span>
+                        </td>
+                        <td className="py-3 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              onClick={() => startEditTeacher(t)}
+                              className="text-indigo-650 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold inline-flex items-center gap-1 text-xs"
+                            >
+                              <Edit className="h-3.5 w-3.5" /> Edit
+                            </button>
+                            <button
+                              onClick={() => handleDeleteTeacher(t._id, (t.userId as any)?.name)}
+                              className="text-red-500 hover:text-red-700 font-semibold inline-flex items-center gap-1 text-xs"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" /> Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -361,75 +933,164 @@ export default function ConfigPage() {
         {activeTab === 'curriculum' && (
           <>
             {/* Input Form Column */}
-            <div className="lg:col-span-5 space-y-6">
-              <form onSubmit={handleAddDepartment} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2 font-outfit">
-                  <Plus className="h-5 w-5 text-indigo-600" /> Create Department
+            <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+              {/* Header and Toggle */}
+              <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-3">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit">
+                  {editingSubjectId ? (
+                    <>
+                      <Edit className="h-5 w-5 text-indigo-600" /> Edit Subject Details
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-5 w-5 text-indigo-600" /> Onboard Subject
+                    </>
+                  )}
                 </h2>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Department Name</label>
-                  <input
-                    type="text" required placeholder="Computer Science" value={dName} onChange={(e) => setDName(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
-                <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
-                  Add Department
-                </button>
-              </form>
+                {!editingSubjectId && (
+                  <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[11px] font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setSubjectsMode('single')}
+                      className={`px-3 py-1 rounded-md transition-all ${subjectsMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                    >
+                      Single
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSubjectsMode('bulk')}
+                      className={`px-3 py-1 rounded-md transition-all ${subjectsMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                    >
+                      Bulk CSV
+                    </button>
+                  </div>
+                )}
+              </div>
 
-              <form onSubmit={handleAddSubject} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2 font-outfit">
-                  <Plus className="h-5 w-5 text-indigo-600" /> Onboard Subject
-                </h2>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Name</label>
-                  <input
-                    type="text" required placeholder="Discrete Mathematics" value={sName} onChange={(e) => setSName(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
+              {subjectsMode === 'single' ? (
+                <div className="space-y-6">
+                  <form onSubmit={handleAddSubject} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Name</label>
+                      <input
+                        type="text" required placeholder="Discrete Mathematics" value={sName} onChange={(e) => setSName(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Code</label>
+                        <input
+                          type="text" required placeholder="MATH101" value={sCode} onChange={(e) => setSCode(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Weekly Periods</label>
+                        <input
+                          type="number" required min={1} max={10} value={sWeeklyReq} onChange={(e) => setSWeeklyReq(parseInt(e.target.value))}
+                          className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Instructional Type</label>
+                      <select
+                        value={sType} onChange={(e) => setSType(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      >
+                        <option value="THEORY">Theory Lecture</option>
+                        <option value="PRACTICAL">Lab Practical (Requires Lab)</option>
+                        <option value="COMBINED">Combined</option>
+                      </select>
+                    </div>
+
+                    {editingSubjectId ? (
+                      <div className="flex gap-3 mt-6">
+                        <button
+                          type="submit"
+                          className="flex-1 bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium"
+                        >
+                          Save Changes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={cancelEditSubject}
+                          className="px-4 py-2.5 border border-gray-250 text-gray-700 dark:text-zinc-300 dark:border-zinc-700 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="submit"
+                        className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium"
+                      >
+                        Onboard Subject
+                      </button>
+                    )}
+                  </form>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Code</label>
-                    <input
-                      type="text" required placeholder="MATH101" value={sCode} onChange={(e) => setSCode(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    />
+              ) : (
+                <div className="space-y-5">
+                  <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-xl text-xs space-y-2">
+                    <p className="font-semibold text-indigo-900 dark:text-indigo-400 flex items-center gap-1.5">
+                      <Info className="h-4 w-4 shrink-0" /> CSV Template Instructions
+                    </p>
+                    <p className="text-gray-650 dark:text-gray-400 text-left">
+                      Upload a CSV containing: <strong>Subject Code, Subject Name, Department Name, Weekly Periods, Type</strong>.
+                      <br/>
+                      <span className="text-[10px] text-gray-450 dark:text-zinc-500 italic">Departments will be created automatically if they do not exist. Type: THEORY, PRACTICAL, or COMBINED.</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => downloadCSVTemplate('subjects')}
+                      className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Download Sample CSV
+                    </button>
                   </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Weekly Periods</label>
-                    <input
-                      type="number" required min={1} max={10} value={sWeeklyReq} onChange={(e) => setSWeeklyReq(parseInt(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    />
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Select CSV File</label>
+                    <div className="border-2 border-dashed border-gray-200 dark:border-zinc-800 hover:border-indigo-500 dark:hover:border-indigo-500/50 p-6 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-premium relative">
+                      <input
+                        type="file"
+                        accept=".csv"
+                        onChange={(e) => handleCSVUpload(e, 'subjects')}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      <FileSpreadsheet className="h-8 w-8 text-gray-400" />
+                      <span className="text-sm font-semibold text-gray-600 dark:text-zinc-400">
+                        {subjectsFile ? subjectsFile.name : 'Click or drag CSV file here'}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Department</label>
-                  <select
-                    required value={sDeptId} onChange={(e) => setSDeptId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+
+                  {subjectsPreview.length > 0 && (
+                    <div className="bg-gray-50 dark:bg-zinc-800/10 border border-gray-150 dark:border-zinc-850 p-3 rounded-xl max-h-[150px] overflow-y-auto">
+                      <p className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">Parsed Preview ({subjectsPreview.length} rows):</p>
+                      <ul className="text-[11px] text-gray-500 divide-y divide-gray-100 dark:divide-zinc-850">
+                        {subjectsPreview.slice(0, 5).map((row, idx) => (
+                          <li key={idx} className="py-1 text-left">
+                            {row.code} - {row.name} ({row.departmentName})
+                          </li>
+                        ))}
+                        {subjectsPreview.length > 5 && <li className="py-1 text-gray-400 italic text-left">and {subjectsPreview.length - 5} more rows...</li>}
+                      </ul>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={!subjectsFile || loading}
+                    onClick={() => handleBulkSubmit('subjects')}
+                    className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium flex items-center justify-center gap-2 disabled:opacity-50"
                   >
-                    <option value="">Select Department</option>
-                    {departments.map(d => <option key={d._id} value={d._id}>{d.name}</option>)}
-                  </select>
+                    {loading ? 'Uploading...' : `Upload ${subjectsPreview.length || ''} Subjects`}
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Instructional Type</label>
-                  <select
-                    value={sType} onChange={(e) => setSType(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  >
-                    <option value="THEORY">Theory Lecture</option>
-                    <option value="PRACTICAL">Lab Practical (Requires Lab)</option>
-                    <option value="COMBINED">Combined</option>
-                  </select>
-                </div>
-                <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
-                  Onboard Subject
-                </button>
-              </form>
+              )}
             </div>
 
             {/* List Column */}
@@ -441,8 +1102,8 @@ export default function ConfigPage() {
                     <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
                       <th className="pb-2">Code</th>
                       <th className="pb-2">Name</th>
-                      <th className="pb-2">Department</th>
-                      <th className="pb-2 text-right">Periods/Week</th>
+                      <th className="pb-2 text-center">Periods/Week</th>
+                      <th className="pb-2 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
@@ -455,8 +1116,23 @@ export default function ConfigPage() {
                             <span className="bg-purple-50 text-purple-600 dark:bg-purple-950/20 text-[9px] uppercase px-1.5 py-0.5 rounded font-bold">Lab</span>
                           )}
                         </td>
-                        <td className="py-3 text-gray-500">{sub.departmentId?.name || 'N/A'}</td>
-                        <td className="py-3 text-right text-gray-500 font-semibold">{sub.weeklyRequirements}</td>
+                        <td className="py-3 text-center text-gray-500 font-semibold">{sub.weeklyRequirements}</td>
+                        <td className="py-3 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              onClick={() => startEditSubject(sub)}
+                              className="text-indigo-650 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold inline-flex items-center gap-1 text-xs"
+                            >
+                              <Edit className="h-3.5 w-3.5" /> Edit
+                            </button>
+                            <button
+                              onClick={() => handleDeleteSubject(sub._id, sub.name)}
+                              className="text-red-500 hover:text-red-700 font-semibold inline-flex items-center gap-1 text-xs"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" /> Delete
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -472,80 +1148,196 @@ export default function ConfigPage() {
         {activeTab === 'rooms' && (
           <>
             {/* Input Form Column */}
-            <div className="lg:col-span-5 space-y-6">
-              <form onSubmit={handleAddRoom} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2 font-outfit">
-                  <Plus className="h-5 w-5 text-indigo-600" /> Onboard Classroom
+            <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+              {/* Header and Toggle */}
+              <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-3">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit">
+                  <Plus className="h-5 w-5 text-indigo-600" /> Onboard Spaces
                 </h2>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Classroom Name / Number</label>
-                  <input
-                    type="text" required placeholder="Room 302" value={rNumber} onChange={(e) => setRNumber(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
+                <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setSpacesMode('single')}
+                    className={`px-3 py-1 rounded-md transition-all ${spacesMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                  >
+                    Single
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSpacesMode('bulk')}
+                    className={`px-3 py-1 rounded-md transition-all ${spacesMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                  >
+                    Bulk CSV
+                  </button>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Desk Capacity</label>
-                    <input
-                      type="number" required min={1} value={rCapacity} onChange={(e) => setRCapacity(parseInt(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Room Classification</label>
-                    <select
-                      value={rType} onChange={(e) => setRType(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    >
-                      <option value="CLASSROOM">Classroom</option>
-                      <option value="SMART_ROOM">Smart Room</option>
-                      <option value="SEMINAR_HALL">Seminar Hall</option>
-                      <option value="AUDITORIUM">Auditorium</option>
-                    </select>
-                  </div>
-                </div>
-                <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
-                  Add Classroom
-                </button>
-              </form>
+              </div>
 
-              <form onSubmit={handleAddLab} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2 font-outfit">
-                  <Plus className="h-5 w-5 text-indigo-600" /> Onboard Laboratory
-                </h2>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Name / Number</label>
-                  <input
-                    type="text" required placeholder="Computer Lab A" value={lNumber} onChange={(e) => setLNumber(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
+              {spacesMode === 'single' ? (
+                <div className="space-y-6">
+                  <form onSubmit={handleAddRoom} className="space-y-4">
+                    <h3 className="font-bold text-sm text-gray-650 dark:text-zinc-350 uppercase tracking-wider">
+                      {editingRoomId ? 'Edit Classroom Details' : 'Onboard Classroom'}
+                    </h3>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Classroom Name / Number</label>
+                      <input
+                        type="text" required placeholder="Room 302" value={rNumber} onChange={(e) => setRNumber(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Desk Capacity</label>
+                        <input
+                          type="number" required min={1} value={rCapacity} onChange={(e) => setRCapacity(parseInt(e.target.value))}
+                          className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Room Classification</label>
+                        <select
+                          value={rType} onChange={(e) => setRType(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        >
+                          <option value="CLASSROOM">Classroom</option>
+                          <option value="SMART_ROOM">Smart Room</option>
+                          <option value="SEMINAR_HALL">Seminar Hall</option>
+                          <option value="AUDITORIUM">Auditorium</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {editingRoomId ? (
+                      <div className="flex gap-3">
+                        <button type="submit" className="flex-1 bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
+                          Save Changes
+                        </button>
+                        <button type="button" onClick={cancelEditRoom} className="px-4 py-2 border border-gray-250 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
+                        Add Classroom
+                      </button>
+                    )}
+                  </form>
+
+                  <form onSubmit={handleAddLab} className="space-y-4 pt-6 border-t border-gray-150 dark:border-zinc-800">
+                    <h3 className="font-bold text-sm text-gray-650 dark:text-zinc-355 uppercase tracking-wider">
+                      {editingLabId ? 'Edit Laboratory Details' : 'Onboard Laboratory'}
+                    </h3>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Name / Number</label>
+                      <input
+                        type="text" required placeholder="Computer Lab A" value={lNumber} onChange={(e) => setLNumber(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Capacity</label>
+                        <input
+                          type="number" required min={1} value={lCapacity} onChange={(e) => setLCapacity(parseInt(e.target.value))}
+                          className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Type</label>
+                        <select
+                          value={lType} onChange={(e) => setLType(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        >
+                          <option value="COMPUTER">Computer Lab</option>
+                          <option value="PHYSICS">Physics Lab</option>
+                          <option value="CHEMISTRY">Chemistry Lab</option>
+                          <option value="BIOLOGY">Biology Lab</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {editingLabId ? (
+                      <div className="flex gap-3">
+                        <button type="submit" className="flex-1 bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
+                          Save Changes
+                        </button>
+                        <button type="button" onClick={cancelEditLab} className="px-4 py-2 border border-gray-250 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
+                        Add Laboratory
+                      </button>
+                    )}
+                  </form>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Capacity</label>
-                    <input
-                      type="number" required min={1} value={lCapacity} onChange={(e) => setLCapacity(parseInt(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Type</label>
-                    <select
-                      value={lType} onChange={(e) => setLType(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              ) : (
+                <div className="space-y-5">
+                  <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-xl text-xs space-y-2">
+                    <p className="font-semibold text-indigo-900 dark:text-indigo-400 flex items-center gap-1.5">
+                      <Info className="h-4 w-4 shrink-0" /> CSV Template Instructions
+                    </p>
+                    <p className="text-gray-650 dark:text-gray-400 text-left">
+                      Upload a CSV containing: <strong>Room Number, Capacity, Type, Category</strong>.
+                      <br/>
+                      <span className="text-[10px] text-gray-450 dark:text-zinc-500 italic">
+                        Type: CLASSROOM or LABORATORY.
+                        <br/>
+                        Category: (For Classrooms) CLASSROOM, SMART_ROOM, SEMINAR_HALL, AUDITORIUM.
+                        <br/>
+                        Category: (For Laboratories) COMPUTER, PHYSICS, CHEMISTRY, BIOLOGY.
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => downloadCSVTemplate('spaces')}
+                      className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
                     >
-                      <option value="COMPUTER">Computer Lab</option>
-                      <option value="PHYSICS">Physics Lab</option>
-                      <option value="CHEMISTRY">Chemistry Lab</option>
-                      <option value="BIOLOGY">Biology Lab</option>
-                    </select>
+                      <Download className="h-3.5 w-3.5" /> Download Sample CSV
+                    </button>
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Select CSV File</label>
+                    <div className="border-2 border-dashed border-gray-200 dark:border-zinc-800 hover:border-indigo-500 dark:hover:border-indigo-500/50 p-6 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-premium relative">
+                      <input
+                        type="file"
+                        accept=".csv"
+                        onChange={(e) => handleCSVUpload(e, 'spaces')}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      <FileSpreadsheet className="h-8 w-8 text-gray-400" />
+                      <span className="text-sm font-semibold text-gray-600 dark:text-zinc-400">
+                        {spacesFile ? spacesFile.name : 'Click or drag CSV file here'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {spacesPreview.length > 0 && (
+                    <div className="bg-gray-50 dark:bg-zinc-800/10 border border-gray-150 dark:border-zinc-850 p-3 rounded-xl max-h-[150px] overflow-y-auto">
+                      <p className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">Parsed Preview ({spacesPreview.length} rows):</p>
+                      <ul className="text-[11px] text-gray-500 divide-y divide-gray-100 dark:divide-zinc-850">
+                        {spacesPreview.slice(0, 5).map((row, idx) => (
+                          <li key={idx} className="py-1 text-left">
+                            {row.roomNumber} - {row.type} ({row.category}, Capacity: {row.capacity})
+                          </li>
+                        ))}
+                        {spacesPreview.length > 5 && <li className="py-1 text-gray-400 italic text-left">and {spacesPreview.length - 5} more rows...</li>}
+                      </ul>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={!spacesFile || loading}
+                    onClick={() => handleBulkSubmit('spaces')}
+                    className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {loading ? 'Uploading...' : `Upload ${spacesPreview.length || ''} Spaces`}
+                  </button>
                 </div>
-                <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-premium">
-                  Add Laboratory
-                </button>
-              </form>
+              )}
             </div>
 
             {/* List Column */}
@@ -559,7 +1351,8 @@ export default function ConfigPage() {
                       <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
                         <th className="pb-1">Number</th>
                         <th className="pb-1">Classification</th>
-                        <th className="pb-1 text-right">Desk Capacity</th>
+                        <th className="pb-1 text-center">Capacity</th>
+                        <th className="pb-1 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
@@ -567,7 +1360,17 @@ export default function ConfigPage() {
                         <tr key={r._id}>
                           <td className="py-2.5 font-semibold text-gray-900 dark:text-white">{r.roomNumber}</td>
                           <td className="py-2.5 text-gray-500">{r.roomType}</td>
-                          <td className="py-2.5 text-right text-gray-500">{r.capacity}</td>
+                          <td className="py-2.5 text-center text-gray-500">{r.capacity}</td>
+                          <td className="py-2.5 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <button onClick={() => startEditRoom(r)} className="text-indigo-650 hover:text-indigo-800 font-semibold inline-flex items-center gap-1 text-xs">
+                                <Edit className="h-3.5 w-3.5" /> Edit
+                              </button>
+                              <button onClick={() => handleDeleteRoom(r._id, r.roomNumber)} className="text-red-500 hover:text-red-700 font-semibold inline-flex items-center gap-1 text-xs">
+                                <Trash2 className="h-3.5 w-3.5" /> Delete
+                              </button>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -581,7 +1384,8 @@ export default function ConfigPage() {
                       <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
                         <th className="pb-1">Number</th>
                         <th className="pb-1">Lab Category</th>
-                        <th className="pb-1 text-right">Bench Capacity</th>
+                        <th className="pb-1 text-center">Capacity</th>
+                        <th className="pb-1 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
@@ -589,7 +1393,17 @@ export default function ConfigPage() {
                         <tr key={l._id}>
                           <td className="py-2.5 font-semibold text-gray-900 dark:text-white">{l.roomNumber}</td>
                           <td className="py-2.5 text-gray-500">{l.roomType} Lab</td>
-                          <td className="py-2.5 text-right text-gray-500">{l.capacity}</td>
+                          <td className="py-2.5 text-center text-gray-500">{l.capacity}</td>
+                          <td className="py-2.5 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <button onClick={() => startEditLab(l)} className="text-indigo-650 hover:text-indigo-800 font-semibold inline-flex items-center gap-1 text-xs">
+                                <Edit className="h-3.5 w-3.5" /> Edit
+                              </button>
+                              <button onClick={() => handleDeleteLab(l._id, l.roomNumber)} className="text-red-500 hover:text-red-700 font-semibold inline-flex items-center gap-1 text-xs">
+                                <Trash2 className="h-3.5 w-3.5" /> Delete
+                              </button>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -606,110 +1420,217 @@ export default function ConfigPage() {
         {activeTab === 'classes' && (
           <>
             {/* Input Form Column */}
-            <form onSubmit={handleAddClass} className="lg:col-span-6 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2 font-outfit">
-                <Plus className="h-5 w-5 text-indigo-600" /> Onboard Grade Section
-              </h2>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Grade Level</label>
-                  <input
-                    type="text" required placeholder="6" value={cGrade} onChange={(e) => setCGrade(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Section Name</label>
-                  <input
-                    type="text" required placeholder="A" value={cSection} onChange={(e) => setCSection(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Teacher</label>
-                  <select
-                    value={cTeacherId} onChange={(e) => setCTeacherId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  >
-                    <option value="">Select Teacher</option>
-                    {teachers.map(t => (
-                      <option key={t._id} value={t._id}>{(t.userId as any)?.name} ({t.employeeId})</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Student Strength</label>
-                  <input
-                    type="number" required min={1} value={cStrength} onChange={(e) => setCStrength(parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
+            <div className="lg:col-span-6 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+              {/* Header and Toggle */}
+              <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-3">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit">
+                  {editingClassId ? (
+                    <><Edit className="h-5 w-5 text-indigo-600" /> Edit Grade Section</>
+                  ) : (
+                    <><Plus className="h-5 w-5 text-indigo-600" /> Onboard Grade Section</>
+                  )}
+                </h2>
+                {!editingClassId && (
+                  <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[11px] font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setClassesMode('single')}
+                      className={`px-3 py-1 rounded-md transition-all ${classesMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                    >
+                      Single
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setClassesMode('bulk')}
+                      className={`px-3 py-1 rounded-md transition-all ${classesMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}
+                    >
+                      Bulk CSV
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* CURRICULUM LOAD REQUIREMENTS */}
-              <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-zinc-800">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-semibold text-sm text-gray-650 dark:text-gray-400 uppercase tracking-wider">Curriculum Load Allocation</h3>
-                  <button
-                    type="button" onClick={addRequirementRow}
-                    className="text-xs bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-lg font-semibold transition-premium"
-                  >
-                    + Add Subject
-                  </button>
-                </div>
-
-                <div className="space-y-3 max-h-[300px] overflow-y-auto">
-                  {cRequirements.map((row, index) => (
-                    <div key={index} className="flex gap-2 items-center bg-gray-50 dark:bg-zinc-800/10 p-3 rounded-xl border border-gray-200/50 dark:border-zinc-800/50">
+              {classesMode === 'single' ? (
+                <form onSubmit={handleAddClass} className="space-y-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Grade Level</label>
+                      <input
+                        type="text" required placeholder="6" value={cGrade} onChange={(e) => setCGrade(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Section Name</label>
+                      <input
+                        type="text" required placeholder="A" value={cSection} onChange={(e) => setCSection(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Teacher</label>
                       <select
-                        required value={row.subjectId} onChange={(e) => {
-                          const sObj = subjects.find(s => s._id === e.target.value);
-                          updateRequirementRow(index, 'subjectId', e.target.value);
-                          if (sObj) {
-                            updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL');
-                            updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements);
-                          }
-                        }}
-                        className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none"
-                      >
-                        <option value="">Select Subject</option>
-                        {subjects.map(s => <option key={s._id} value={s._id}>{s.name} ({s.code})</option>)}
-                      </select>
-
-                      <select
-                        required value={row.teacherId} onChange={(e) => updateRequirementRow(index, 'teacherId', e.target.value)}
-                        className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none"
+                        value={cTeacherId} onChange={(e) => setCTeacherId(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                       >
                         <option value="">Select Teacher</option>
                         {teachers.map(t => (
-                          <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>
+                          <option key={t._id} value={t._id}>{(t.userId as any)?.name} ({t.employeeId})</option>
                         ))}
                       </select>
-
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Student Strength</label>
                       <input
-                        type="number" required min={1} max={10} value={row.weeklyPeriods}
-                        onChange={(e) => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value))}
-                        className="w-14 px-2 py-1.5 rounded border border-gray-200 dark:border-zinc-700 bg-transparent text-xs text-center focus:outline-none"
-                        placeholder="Hrs"
+                        type="number" required min={1} value={cStrength} onChange={(e) => setCStrength(parseInt(e.target.value))}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                       />
+                    </div>
+                  </div>
 
+                  {/* CURRICULUM LOAD REQUIREMENTS */}
+                  <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-zinc-800">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-semibold text-sm text-gray-650 dark:text-gray-400 uppercase tracking-wider">Curriculum Load Allocation</h3>
                       <button
-                        type="button" onClick={() => removeRequirementRow(index)}
-                        className="text-xs text-red-500 hover:text-red-700 px-2 py-1"
+                        type="button" onClick={addRequirementRow}
+                        className="text-xs bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-lg font-semibold transition-premium"
                       >
-                        Remove
+                        + Add Subject
                       </button>
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium">
-                Create Class & Save Curriculum
-              </button>
-            </form>
+                    <div className="space-y-3 max-h-[300px] overflow-y-auto">
+                      {cRequirements.map((row, index) => (
+                        <div key={index} className="flex gap-2 items-center bg-gray-50 dark:bg-zinc-800/10 p-3 rounded-xl border border-gray-200/50 dark:border-zinc-800/50">
+                          <select
+                            required value={row.subjectId} onChange={(e) => {
+                              const sObj = subjects.find(s => s._id === e.target.value);
+                              updateRequirementRow(index, 'subjectId', e.target.value);
+                              if (sObj) {
+                                updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL');
+                                updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements);
+                              }
+                            }}
+                            className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none"
+                          >
+                            <option value="">Select Subject</option>
+                            {subjects.map(s => <option key={s._id} value={s._id}>{s.name} ({s.code})</option>)}
+                          </select>
+
+                          <select
+                            required value={row.teacherId} onChange={(e) => updateRequirementRow(index, 'teacherId', e.target.value)}
+                            className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none"
+                          >
+                            <option value="">Select Teacher</option>
+                            {teachers.map(t => (
+                              <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>
+                            ))}
+                          </select>
+
+                          <input
+                            type="number" required min={1} max={10} value={row.weeklyPeriods}
+                            onChange={(e) => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value))}
+                            className="w-14 px-2 py-1.5 rounded border border-gray-200 dark:border-zinc-700 bg-transparent text-xs text-center focus:outline-none"
+                            placeholder="Hrs"
+                          />
+
+                          <button
+                            type="button" onClick={() => removeRequirementRow(index)}
+                            className="text-xs text-red-500 hover:text-red-700 px-2 py-1"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {editingClassId ? (
+                    <div className="flex gap-3">
+                      <button type="submit" className="flex-1 bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium">
+                        Save Changes
+                      </button>
+                      <button type="button" onClick={cancelEditClass} className="px-4 py-2.5 border border-gray-250 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="submit" className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium">
+                      Create Class & Save Curriculum
+                    </button>
+                  )}
+                </form>
+              ) : (
+                <div className="space-y-5">
+                  <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-xl text-xs space-y-2">
+                    <p className="font-semibold text-indigo-900 dark:text-indigo-400 flex items-center gap-1.5">
+                      <Info className="h-4 w-4 shrink-0" /> CSV Template Instructions
+                    </p>
+                    <p className="text-gray-650 dark:text-gray-400 text-left">
+                      Upload a CSV containing: <strong>Grade, Section, Strength, Class Teacher ID, Subject Code, Teacher ID, Weekly Periods</strong>.
+                      <br/>
+                      <span className="text-[10px] text-gray-450 dark:text-zinc-550 italic">
+                        Multiple rows with the same Grade and Section will compile into a single class with multiple subject mappings.
+                        <br/>
+                        IDs refer to Employee IDs (e.g. EMP1024). Subject Code refers to the unique code (e.g. MATH101).
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => downloadCSVTemplate('classes')}
+                      className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Download Sample CSV
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Select CSV File</label>
+                    <div className="border-2 border-dashed border-gray-200 dark:border-zinc-800 hover:border-indigo-500 dark:hover:border-indigo-500/50 p-6 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-premium relative">
+                      <input
+                        type="file"
+                        accept=".csv"
+                        onChange={(e) => handleCSVUpload(e, 'classes')}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      <FileSpreadsheet className="h-8 w-8 text-gray-400" />
+                      <span className="text-sm font-semibold text-gray-600 dark:text-zinc-400">
+                        {classesFile ? classesFile.name : 'Click or drag CSV file here'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {classesPreview.length > 0 && (
+                    <div className="bg-gray-50 dark:bg-zinc-800/10 border border-gray-150 dark:border-zinc-850 p-3 rounded-xl max-h-[150px] overflow-y-auto">
+                      <p className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">Parsed Preview ({classesPreview.length} classes):</p>
+                      <ul className="text-[11px] text-gray-500 divide-y divide-gray-100 dark:divide-zinc-850">
+                        {classesPreview.slice(0, 3).map((cls, idx) => (
+                          <li key={idx} className="py-1 text-left">
+                            <strong>Class {cls.grade}{cls.section}</strong> (Strength: {cls.strength}, Teacher: {cls.classTeacherEmpId || 'None'})
+                            <div className="pl-3 text-[10px] text-gray-400">
+                              Subjects: {cls.subjectRequirements.map((r: any) => `${r.subjectCode} (${r.weeklyPeriods} periods)`).join(', ')}
+                            </div>
+                          </li>
+                        ))}
+                        {classesPreview.length > 3 && <li className="py-1 text-gray-400 italic text-left">and {classesPreview.length - 3} more classes...</li>}
+                      </ul>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={!classesFile || loading}
+                    onClick={() => handleBulkSubmit('classes')}
+                    className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-premium flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {loading ? 'Uploading...' : `Upload ${classesPreview.length || ''} Classes`}
+                  </button>
+                </div>
+              )}
+            </div>
 
             {/* List Column */}
             <div className="lg:col-span-6 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
@@ -718,8 +1639,24 @@ export default function ConfigPage() {
                 {classes.map((cls) => (
                   <div key={cls._id} className="border border-gray-150 dark:border-zinc-800 p-4 rounded-2xl space-y-3">
                     <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-850 pb-2">
-                      <span className="font-bold text-base text-gray-900 dark:text-white">Class {cls.grade}{cls.section}</span>
-                      <span className="text-xs text-gray-500">Teacher: {cls.classTeacherId ? (cls.classTeacherId.userId as any)?.name : 'None Assigned'}</span>
+                      <div>
+                        <span className="font-bold text-base text-gray-900 dark:text-white">Class {cls.grade}{cls.section}</span>
+                        <span className="text-xs text-gray-500 ml-3">Teacher: {cls.classTeacherId ? (cls.classTeacherId.userId as any)?.name : 'None Assigned'}</span>
+                      </div>
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          onClick={() => startEditClass(cls)}
+                          className="text-indigo-650 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold inline-flex items-center gap-1 text-xs"
+                        >
+                          <Edit className="h-3.5 w-3.5" /> Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteClass(cls._id, cls.grade, cls.section)}
+                          className="text-red-500 hover:text-red-700 font-semibold inline-flex items-center gap-1 text-xs"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Delete
+                        </button>
+                      </div>
                     </div>
                     <div>
                       <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Subject Curriculum:</h4>

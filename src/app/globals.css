@@ -8,7 +8,7 @@
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 263.4 70% 50.4%; /* Rich Indigo/Violet */
+    --primary: 263.4 70% 50.4%;
     --primary-foreground: 210 20% 98%;
     --secondary: 220 14.3% 95.9%;
     --secondary-foreground: 220.9 39.3% 11%;
@@ -53,9 +53,35 @@ body {
   color: rgb(17, 24, 39);
 }
 
-.dark body {
-  background-color: rgb(10, 10, 12);
-  color: rgb(243, 244, 246);
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: rgb(10, 10, 12);
+    color: rgb(243, 244, 246);
+  }
+}
+
+/* =============================================
+   SELECT DROPDOWN FIX
+   Native <select> dropdowns inherit the
+   browser's white background. Override here
+   so they always match the surrounding UI.
+   ============================================= */
+select {
+  background-color: #ffffff;
+  color: #111827;
+}
+
+@media (prefers-color-scheme: dark) {
+  select {
+    background-color: #27272a; /* zinc-800 */
+    color: #f4f4f5;            /* zinc-100 */
+    color-scheme: dark;
+  }
+
+  select option {
+    background-color: #27272a;
+    color: #f4f4f5;
+  }
 }
 
 /* Custom premium transitions */
@@ -80,4 +106,31 @@ body {
 .drag-hover {
   border: 2px dashed rgb(99, 102, 241);
   background-color: rgba(99, 102, 241, 0.1);
+}
+
+/* =============================================
+   INPUT & SELECT VISIBILITY FIX
+   bg-transparent on inputs/selects causes
+   invisible text. Force visible backgrounds.
+   ============================================= */
+input, select, textarea {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  input, select, textarea {
+    background-color: #3f3f46 !important; /* zinc-700 */
+    color: #f4f4f5 !important;
+    color-scheme: dark;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #a1a1aa; /* zinc-400 */
+  }
+
+  select option {
+    background-color: #3f3f46;
+    color: #f4f4f5;
+  }
 }
