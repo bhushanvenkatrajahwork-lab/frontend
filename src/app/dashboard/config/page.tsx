@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '../../../services/api';
-import { Plus, Sliders, Users, School, BookOpen, Layers, CheckCircle, Download, Upload, Info, FileSpreadsheet, AlertCircle, Edit, Trash2 } from 'lucide-react';
+import { Plus, Sliders, Users, School, BookOpen, Layers, CheckCircle, Download, Upload, Info, FileSpreadsheet, AlertCircle, Edit, Trash2, Clock } from 'lucide-react';
 
 export default function ConfigPage() {
   const [activeTab, setActiveTab] = useState('teachers');
@@ -17,6 +17,17 @@ export default function ConfigPage() {
   const [classes, setClasses] = useState<any[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
   const [labs, setLabs] = useState<any[]>([]);
+
+  // Schedule Config
+  const [scheduleStartTime, setScheduleStartTime] = useState('08:00');
+  const [scheduleEndTime, setScheduleEndTime] = useState('15:00');
+  const [periodDuration, setPeriodDuration] = useState(45);
+  const [periodsPerDay, setPeriodsPerDay] = useState(8);
+  const [scheduleBreaks, setScheduleBreaks] = useState<{ name: string; afterPeriod: number; duration: number }[]>([
+    { name: 'Short Break', afterPeriod: 2, duration: 10 },
+    { name: 'Lunch Break', afterPeriod: 4, duration: 30 }
+  ]);
+  const [scheduleSaving, setScheduleSaving] = useState(false);
 
   // Bulk Upload States
   const [teachersMode, setTeachersMode] = useState<'single' | 'bulk'>('single');
@@ -79,8 +90,8 @@ export default function ConfigPage() {
       sample = 'Room 302,30,CLASSROOM,CLASSROOM\nRoom 305,35,CLASSROOM,SMART_ROOM\nComputer Lab A,25,LABORATORY,COMPUTER\nPhysics Lab B,20,LABORATORY,PHYSICS';
       filename = 'spaces_template.csv';
     } else if (type === 'classes') {
-      headers = 'Grade,Section,Strength,Class Teacher ID,Subject Code,Teacher ID,Weekly Periods\n';
-      sample = '6,A,35,EMP1024,MATH101,EMP1024,4\n6,A,35,EMP1024,CS101,EMP1025,4\n6,B,30,EMP1025,MATH101,EMP1024,4';
+      headers = 'Class Name,Strength,Class Teacher ID,Subject Code,Teacher ID,Weekly Periods\n';
+      sample = 'CSE-A,35,EMP1024,MATH101,EMP1024,4\nCSE-A,35,EMP1024,CS101,EMP1025,4\nCSE-B,30,EMP1025,MATH101,EMP1024,4';
       filename = 'classes_template.csv';
     }
 
@@ -148,21 +159,20 @@ export default function ConfigPage() {
       } else if (type === 'classes') {
         const classesMap: { [key: string]: any } = {};
         dataRows.forEach(row => {
-          const grade = row[0] || '';
-          const section = row[1] || '';
-          const strength = Number(row[2]) || 30;
-          const classTeacherEmpId = row[3] || '';
-          const subjectCode = row[4] || '';
-          const teacherEmpId = row[5] || '';
-          const weeklyPeriods = Number(row[6]) || 4;
+          const className = row[0] || '';
+          const strength = Number(row[1]) || 30;
+          const classTeacherEmpId = row[2] || '';
+          const subjectCode = row[3] || '';
+          const teacherEmpId = row[4] || '';
+          const weeklyPeriods = Number(row[5]) || 4;
 
-          if (!grade || !section) return;
+          if (!className) return;
 
-          const key = `${grade}-${section}`.toUpperCase().trim();
+          const key = className.toUpperCase().trim();
           if (!classesMap[key]) {
             classesMap[key] = {
-              grade,
-              section: section.toUpperCase().trim(),
+              grade: className.trim(),
+              section: 'DEFAULT',
               strength,
               classTeacherEmpId: classTeacherEmpId || undefined,
               subjectRequirements: []
@@ -272,8 +282,7 @@ export default function ConfigPage() {
   const [lType, setLType] = useState('COMPUTER');
 
   // 6. Class Info
-  const [cGrade, setCGrade] = useState('');
-  const [cSection, setCSection] = useState('');
+  const [cName, setCName] = useState('');
   const [cTeacherId, setCTeacherId] = useState('');
   const [cStrength, setCStrength] = useState(35);
   const [cRequirements, setCRequirements] = useState<any[]>([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false }]);
@@ -317,8 +326,26 @@ export default function ConfigPage() {
     }
   };
 
+  const fetchScheduleConfig = async () => {
+    try {
+      const res = await api.get('/school/config');
+      const school = res.data;
+      if (school.schoolStartTime) setScheduleStartTime(school.schoolStartTime);
+      if (school.schoolEndTime) setScheduleEndTime(school.schoolEndTime);
+      // Merge breakTimes + lunchTimes back into scheduleBreaks
+      const breaks = [
+        ...(school.breakTimes || []).map((b: any) => ({ name: b.name, afterPeriod: b.afterPeriod || 2, duration: b.duration || 10 })),
+        ...(school.lunchTimes || []).map((b: any) => ({ name: b.name, afterPeriod: b.afterPeriod || 4, duration: b.duration || 30 }))
+      ];
+      if (breaks.length > 0) setScheduleBreaks(breaks);
+    } catch (err) {
+      // silently fail, defaults remain
+    }
+  };
+
   useEffect(() => {
     fetchData();
+    fetchScheduleConfig();
   }, []);
 
   const triggerNotification = (msg: string, isError: boolean = false) => {
@@ -463,26 +490,25 @@ export default function ConfigPage() {
 
       if (editingClassId) {
         await api.put(`/config/classes/${editingClassId}`, {
-          grade: cGrade,
-          section: cSection,
+          grade: cName,
+          section: 'DEFAULT',
           classTeacherId: cTeacherId || undefined,
           strength: cStrength,
           subjectRequirements: validReqs
         });
-        triggerNotification('Grade section updated successfully');
+        triggerNotification('Class updated successfully');
         setEditingClassId(null);
       } else {
         await api.post('/config/classes', {
-          grade: cGrade,
-          section: cSection,
+          grade: cName,
+          section: 'DEFAULT',
           classTeacherId: cTeacherId || undefined,
           strength: cStrength,
           subjectRequirements: validReqs
         });
-        triggerNotification('Grade section onboarded successfully');
+        triggerNotification('Class onboarded successfully');
       }
-      setCGrade('');
-      setCSection('');
+      setCName('');
       setCTeacherId('');
       setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false }]);
       fetchData();
@@ -578,8 +604,7 @@ export default function ConfigPage() {
 
   const startEditClass = (cls: any) => {
     setEditingClassId(cls._id);
-    setCGrade(cls.grade || '');
-    setCSection(cls.section || '');
+    setCName(cls.grade || '');
     setCTeacherId(cls.classTeacherId?._id || cls.classTeacherId || '');
     setCStrength(cls.strength || 35);
     setCRequirements(cls.subjectRequirements.map((r: any) => ({
@@ -593,8 +618,7 @@ export default function ConfigPage() {
 
   const cancelEditClass = () => {
     setEditingClassId(null);
-    setCGrade('');
-    setCSection('');
+    setCName('');
     setCTeacherId('');
     setCStrength(35);
     setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false }]);
@@ -645,8 +669,8 @@ export default function ConfigPage() {
     }
   };
 
-  const handleDeleteClass = async (id: string, grade: string, section: string) => {
-    if (!window.confirm(`Delete Class ${grade}${section}? This cannot be undone.`)) return;
+  const handleDeleteClass = async (id: string, grade: string) => {
+    if (!window.confirm(`Delete Class "${grade}"? This cannot be undone.`)) return;
     try {
       await api.delete(`/config/classes/${id}`);
       triggerNotification('Class deleted successfully');
@@ -680,7 +704,8 @@ export default function ConfigPage() {
           { id: 'teachers', name: 'Teachers', icon: Users },
           { id: 'curriculum', name: 'Subjects', icon: BookOpen },
           { id: 'rooms', name: 'Classrooms & Labs', icon: School },
-          { id: 'classes', name: 'Grade Classes', icon: Layers }
+          { id: 'classes', name: 'Classes', icon: Layers },
+          { id: 'schedule', name: 'Schedule', icon: Clock }
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -1425,9 +1450,9 @@ export default function ConfigPage() {
               <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-3">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit">
                   {editingClassId ? (
-                    <><Edit className="h-5 w-5 text-indigo-600" /> Edit Grade Section</>
+                    <><Edit className="h-5 w-5 text-indigo-600" /> Edit Class</>
                   ) : (
-                    <><Plus className="h-5 w-5 text-indigo-600" /> Onboard Grade Section</>
+                    <><Plus className="h-5 w-5 text-indigo-600" /> Onboard Class</>
                   )}
                 </h2>
                 {!editingClassId && (
@@ -1454,32 +1479,11 @@ export default function ConfigPage() {
                 <form onSubmit={handleAddClass} className="space-y-6">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Grade Level</label>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Name</label>
                       <input
-                        type="text" required placeholder="6" value={cGrade} onChange={(e) => setCGrade(e.target.value)}
+                        type="text" required placeholder="e.g. CSE-A, Year 2" value={cName} onChange={(e) => setCName(e.target.value)}
                         className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                       />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Section Name</label>
-                      <input
-                        type="text" required placeholder="A" value={cSection} onChange={(e) => setCSection(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Teacher</label>
-                      <select
-                        value={cTeacherId} onChange={(e) => setCTeacherId(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                      >
-                        <option value="">Select Teacher</option>
-                        {teachers.map(t => (
-                          <option key={t._id} value={t._id}>{(t.userId as any)?.name} ({t.employeeId})</option>
-                        ))}
-                      </select>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Student Strength</label>
@@ -1488,6 +1492,18 @@ export default function ConfigPage() {
                         className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                       />
                     </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Teacher</label>
+                      <select
+                        value={cTeacherId} onChange={(e) => setCTeacherId(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      >
+                        <option value="">Select Teacher (Optional)</option>
+                        {teachers.map(t => (
+                          <option key={t._id} value={t._id}>{(t.userId as any)?.name} ({t.employeeId})</option>
+                        ))}
+                      </select>
                   </div>
 
                   {/* CURRICULUM LOAD REQUIREMENTS */}
@@ -1570,10 +1586,10 @@ export default function ConfigPage() {
                       <Info className="h-4 w-4 shrink-0" /> CSV Template Instructions
                     </p>
                     <p className="text-gray-650 dark:text-gray-400 text-left">
-                      Upload a CSV containing: <strong>Grade, Section, Strength, Class Teacher ID, Subject Code, Teacher ID, Weekly Periods</strong>.
+                      Upload a CSV containing: <strong>Class Name, Strength, Class Teacher ID, Subject Code, Teacher ID, Weekly Periods</strong>.
                       <br/>
                       <span className="text-[10px] text-gray-450 dark:text-zinc-550 italic">
-                        Multiple rows with the same Grade and Section will compile into a single class with multiple subject mappings.
+                        Multiple rows with the same Class Name will compile into a single class with multiple subject mappings.
                         <br/>
                         IDs refer to Employee IDs (e.g. EMP1024). Subject Code refers to the unique code (e.g. MATH101).
                       </span>
@@ -1609,7 +1625,7 @@ export default function ConfigPage() {
                       <ul className="text-[11px] text-gray-500 divide-y divide-gray-100 dark:divide-zinc-850">
                         {classesPreview.slice(0, 3).map((cls, idx) => (
                           <li key={idx} className="py-1 text-left">
-                            <strong>Class {cls.grade}{cls.section}</strong> (Strength: {cls.strength}, Teacher: {cls.classTeacherEmpId || 'None'})
+                            <strong>{cls.grade}</strong> (Strength: {cls.strength}, Teacher: {cls.classTeacherEmpId || 'None'})
                             <div className="pl-3 text-[10px] text-gray-400">
                               Subjects: {cls.subjectRequirements.map((r: any) => `${r.subjectCode} (${r.weeklyPeriods} periods)`).join(', ')}
                             </div>
@@ -1634,13 +1650,13 @@ export default function ConfigPage() {
 
             {/* List Column */}
             <div className="lg:col-span-6 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-outfit">Grade Classes ({classes.length})</h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-outfit">Classes ({classes.length})</h2>
               <div className="overflow-y-auto max-h-[500px] space-y-4">
                 {classes.map((cls) => (
                   <div key={cls._id} className="border border-gray-150 dark:border-zinc-800 p-4 rounded-2xl space-y-3">
                     <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-850 pb-2">
                       <div>
-                        <span className="font-bold text-base text-gray-900 dark:text-white">Class {cls.grade}{cls.section}</span>
+                        <span className="font-bold text-base text-gray-900 dark:text-white">{cls.grade}</span>
                         <span className="text-xs text-gray-500 ml-3">Teacher: {cls.classTeacherId ? (cls.classTeacherId.userId as any)?.name : 'None Assigned'}</span>
                       </div>
                       <div className="inline-flex items-center gap-2">
@@ -1651,7 +1667,7 @@ export default function ConfigPage() {
                           <Edit className="h-3.5 w-3.5" /> Edit
                         </button>
                         <button
-                          onClick={() => handleDeleteClass(cls._id, cls.grade, cls.section)}
+                          onClick={() => handleDeleteClass(cls._id, cls.grade)}
                           className="text-red-500 hover:text-red-700 font-semibold inline-flex items-center gap-1 text-xs"
                         >
                           <Trash2 className="h-3.5 w-3.5" /> Delete
@@ -1676,6 +1692,195 @@ export default function ConfigPage() {
           </>
         )}
       </div>
+
+        {/* ========================================================
+            TAB: SCHEDULE CONFIGURATION
+            ======================================================== */}
+        {activeTab === 'schedule' && (
+          <div className="lg:col-span-12 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+              {/* Left: Time & Period Settings */}
+              <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+                <div className="border-b border-gray-100 dark:border-zinc-800 pb-3">
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit">
+                    <Clock className="h-5 w-5 text-indigo-600" /> School Timing
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-1">Set school hours and period configuration</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">School Start Time</label>
+                    <input
+                      type="time" value={scheduleStartTime} onChange={e => setScheduleStartTime(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">School End Time</label>
+                    <input
+                      type="time" value={scheduleEndTime} onChange={e => setScheduleEndTime(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Period Duration (mins)</label>
+                    <input
+                      type="number" min={20} max={90} value={periodDuration} onChange={e => setPeriodDuration(Number(e.target.value))}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Periods Per Day</label>
+                    <input
+                      type="number" min={1} max={12} value={periodsPerDay} onChange={e => setPeriodsPerDay(Number(e.target.value))}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+                </div>
+
+                {/* Period Timeline Preview */}
+                <div>
+                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Daily Timeline Preview</p>
+                  <div className="space-y-1.5">
+                    {(() => {
+                      const items: React.ReactNode[] = [];
+                      let currentTime = scheduleStartTime;
+                      const addMins = (time: string, mins: number) => {
+                        const [h, m] = time.split(':').map(Number);
+                        const total = h * 60 + m + mins;
+                        return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+                      };
+                      for (let i = 1; i <= periodsPerDay; i++) {
+                        const end = addMins(currentTime, periodDuration);
+                        items.push(
+                          <div key={`p${i}`} className="flex items-center gap-3">
+                            <span className="text-[10px] text-gray-400 w-20 shrink-0">{currentTime} – {end}</span>
+                            <div className="flex-1 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/40 px-3 py-1 rounded-lg text-xs font-semibold text-indigo-700 dark:text-indigo-400">
+                              Period {i}
+                            </div>
+                          </div>
+                        );
+                        currentTime = end;
+                        const brk = scheduleBreaks.find(b => b.afterPeriod === i);
+                        if (brk) {
+                          const brkEnd = addMins(currentTime, brk.duration);
+                          items.push(
+                            <div key={`brk${i}`} className="flex items-center gap-3">
+                              <span className="text-[10px] text-gray-400 w-20 shrink-0">{currentTime} – {brkEnd}</span>
+                              <div className="flex-1 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 px-3 py-1 rounded-lg text-xs font-semibold text-amber-700 dark:text-amber-400">
+                                {brk.name} ({brk.duration} min)
+                              </div>
+                            </div>
+                          );
+                          currentTime = brkEnd;
+                        }
+                      }
+                      return items;
+                    })()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Breaks & Lunch Config */}
+              <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+                <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-3">
+                  <div>
+                    <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit">
+                      <Sliders className="h-5 w-5 text-indigo-600" /> Breaks & Intervals
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-1">Define break/lunch slots and when they occur</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setScheduleBreaks(prev => [...prev, { name: 'New Break', afterPeriod: 1, duration: 15 }])}
+                    className="text-xs bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-lg font-semibold transition-premium"
+                  >
+                    + Add Break
+                  </button>
+                </div>
+
+                {scheduleBreaks.length === 0 ? (
+                  <p className="text-gray-400 text-sm text-center py-8">No breaks configured. Click "+ Add Break" to add one.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {scheduleBreaks.map((brk, idx) => (
+                      <div key={idx} className="bg-gray-50 dark:bg-zinc-800/20 p-4 rounded-xl border border-gray-200/50 dark:border-zinc-800/50 space-y-3">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Break {idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => setScheduleBreaks(prev => prev.filter((_, i) => i !== idx))}
+                            className="text-red-400 hover:text-red-600 text-xs font-semibold"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-3">
+                          <div className="col-span-3">
+                            <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Break Name</label>
+                            <input
+                              type="text" value={brk.name}
+                              onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, name: e.target.value } : b))}
+                              placeholder="e.g. Short Break, Lunch"
+                              className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">After Period #</label>
+                            <input
+                              type="number" min={1} max={periodsPerDay - 1} value={brk.afterPeriod}
+                              onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, afterPeriod: Number(e.target.value) } : b))}
+                              className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            />
+                          </div>
+                          <div className="col-span-2">
+                            <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Duration (minutes)</label>
+                            <input
+                              type="number" min={5} max={120} value={brk.duration}
+                              onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, duration: Number(e.target.value) } : b))}
+                              className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  disabled={scheduleSaving}
+                  onClick={async () => {
+                    setScheduleSaving(true);
+                    try {
+                      await api.put('/school/config', {
+                        schoolStartTime: scheduleStartTime,
+                        schoolEndTime: scheduleEndTime,
+                        breakTimes: scheduleBreaks.filter(b => b.duration <= 20).map(b => ({ name: b.name, start: '', end: '', afterPeriod: b.afterPeriod, duration: b.duration })),
+                        lunchTimes: scheduleBreaks.filter(b => b.duration > 20).map(b => ({ name: b.name, start: '', end: '', afterPeriod: b.afterPeriod, duration: b.duration })),
+                        periodsPerDay,
+                        periodDuration
+                      });
+                      triggerNotification('Schedule settings saved successfully');
+                    } catch (e: any) {
+                      setError('Failed to save schedule: ' + (e.response?.data?.message || e.message));
+                    } finally {
+                      setScheduleSaving(false);
+                    }
+                  }}
+                  className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-md transition-premium"
+                >
+                  {scheduleSaving ? 'Saving...' : 'Save Schedule Settings'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 }

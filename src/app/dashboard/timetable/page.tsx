@@ -12,8 +12,6 @@ export default function TimetablePage() {
   
   // Generation triggers
   const [academicYear, setAcademicYear] = useState('2026-2027');
-  const [term, setTerm] = useState('Term 1');
-  const [semester, setSemester] = useState('Semester 1');
   
   const [generating, setGenerating] = useState(false);
   const [loadingGrid, setLoadingGrid] = useState(false);
@@ -72,7 +70,7 @@ export default function TimetablePage() {
     setErrorBanner('');
     setSuccessBanner('');
     try {
-      await api.post('/timetable/generate', { academicYear, term, semester, periodsPerDay: 8 });
+      await api.post('/timetable/generate', { academicYear, periodsPerDay: 8 });
       setSuccessBanner('Master timetables generated and validated successfully!');
       setTimeout(() => setSuccessBanner(''), 5000);
       if (selectedClassId) {
@@ -219,20 +217,6 @@ export default function TimetablePage() {
                 className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Term</label>
-              <input
-                type="text" required value={term} onChange={(e) => setTerm(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Semester</label>
-              <input
-                type="text" required value={semester} onChange={(e) => setSemester(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-              />
-            </div>
 
             <button
               type="submit" disabled={generating}
@@ -289,7 +273,7 @@ export default function TimetablePage() {
                 className="px-4 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               >
                 <option value="">Select Class Section</option>
-                {classes.map(c => <option key={c._id} value={c._id}>Class {c.grade}{c.section}</option>)}
+                {classes.map(c => <option key={c._id} value={c._id}>{c.grade}{c.section && c.section !== 'DEFAULT' ? ` — ${c.section}` : ''}</option>)}
               </select>
             </div>
 
