@@ -49,14 +49,37 @@
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: rgb(249, 250, 251);
-  color: rgb(17, 24, 39);
+  background-color: #ffffff !important;
+  color: #0f172a !important;
 }
 
+/* Force Light Theme variables for dark mode as well to neutralize OS dark mode overrides */
 @media (prefers-color-scheme: dark) {
   body {
-    background-color: rgb(10, 10, 12);
-    color: rgb(243, 244, 246);
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+  
+  :root, .dark {
+    --background: 0 0% 100% !important;
+    --foreground: 224 71.4% 4.1% !important;
+    --card: 0 0% 100% !important;
+    --card-foreground: 224 71.4% 4.1% !important;
+    --popover: 0 0% 100% !important;
+    --popover-foreground: 224 71.4% 4.1% !important;
+    --primary: 263.4 70% 50.4% !important;
+    --primary-foreground: 210 20% 98% !important;
+    --secondary: 220 14.3% 95.9% !important;
+    --secondary-foreground: 220.9 39.3% 11% !important;
+    --muted: 220 14.3% 95.9% !important;
+    --muted-foreground: 220 8.9% 46.1% !important;
+    --accent: 262.1 83.3% 57.8% !important;
+    --accent-foreground: 210 20% 98% !important;
+    --destructive: 0 84.2% 60.2% !important;
+    --destructive-foreground: 210 20% 98% !important;
+    --border: 220 13% 91% !important;
+    --input: 220 13% 91% !important;
+    --ring: 262.1 83.3% 57.8% !important;
   }
 }
 
@@ -109,28 +132,57 @@ select {
 }
 
 /* =============================================
-   INPUT & SELECT VISIBILITY FIX
-   bg-transparent on inputs/selects causes
-   invisible text. Force visible backgrounds.
+   INPUT, SELECT & TEXTAREA STYLING
    ============================================= */
 input, select, textarea {
   background-color: #ffffff !important;
-  color: #111827 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
 }
 
 @media (prefers-color-scheme: dark) {
   input, select, textarea {
-    background-color: #3f3f46 !important; /* zinc-700 */
-    color: #f4f4f5 !important;
-    color-scheme: dark;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
   }
-
-  input::placeholder, textarea::placeholder {
-    color: #a1a1aa; /* zinc-400 */
-  }
-
+  
   select option {
-    background-color: #3f3f46;
-    color: #f4f4f5;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
   }
+}
+
+/* Force Light Theme Colors on Tailwind Dark Utility Classes */
+.dark, [class*="dark:"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Sidebar Specific Override: ensure sidebar text doesn't turn white/invisible */
+aside, aside * {
+  color: #0f172a !important;
+}
+aside button.bg-indigo-600 {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+aside button.bg-indigo-650 {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+aside button.bg-indigo-600 * {
+  color: #ffffff !important;
+}
+aside button.bg-indigo-650 * {
+  color: #ffffff !important;
+}
+aside button:hover {
+  background-color: #f1f5f9 !important;
 }

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '../../../services/api';
-import { Play, Calendar, AlertCircle, RotateCcw, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Play, Calendar, AlertCircle, RotateCcw, ShieldCheck, HelpCircle, Download } from 'lucide-react';
 
 export default function TimetablePage() {
   const [classes, setClasses] = useState<any[]>([]);
@@ -18,9 +18,20 @@ export default function TimetablePage() {
   const [errorBanner, setErrorBanner] = useState('');
   const [clashList, setClashList] = useState<any[]>([]);
   const [successBanner, setSuccessBanner] = useState('');
+  
+  // School Settings & Breaks Configuration
+  const [schoolConfig, setSchoolConfig] = useState<any>(null);
+  const [periods, setPeriods] = useState<number[]>([0, 1, 2, 3, 4, 5, 6, 7]);
 
   // Drag states
   const [draggingSlot, setDraggingSlot] = useState<{ dayOfWeek: string; periodIndex: number } | null>(null);
+
+  // Fullscreen grid editor states
+  const [isEditingGrid, setIsEditingGrid] = useState(false);
+  const [editSlots, setEditSlots] = useState<any[]>([]);
+  const [modalError, setModalError] = useState('');
+  const [modalClashList, setModalClashList] = useState<any[]>([]);
+  const [modalSaving, setModalSaving] = useState(false);
 
   const fetchClasses = async () => {
     try {
@@ -53,8 +64,22 @@ export default function TimetablePage() {
     }
   };
 
+  const fetchSchoolConfig = async () => {
+    try {
+      const res = await api.get('/school/config');
+      setSchoolConfig(res.data);
+      if (res.data.periodsPerDay) {
+        const count = res.data.periodsPerDay;
+        setPeriods(Array.from({ length: count }, (_, i) => i));
+      }
+    } catch (err) {
+      console.error('Error fetching school config', err);
+    }
+  };
+
   useEffect(() => {
     fetchClasses();
+    fetchSchoolConfig();
   }, []);
 
   useEffect(() => {
@@ -165,8 +190,168 @@ export default function TimetablePage() {
     return timetable.slots.find((s: any) => s.dayOfWeek === day && s.periodIndex === periodIndex);
   };
 
+  interface TimelineColumn {
+    type: 'period' | 'break';
+    index?: number;
+    name?: string;
+    duration?: number;
+    startTime: string;
+    endTime: string;
+  }
+
+  const getTimeline = (): TimelineColumn[] => {
+    const addMins = (t: string, m: number) => {
+      const [hr, min] = t.split(':').map(Number);
+      const tot = hr * 60 + min + m;
+      return `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
+    };
+
+    if (!schoolConfig) {
+      const defaultCols: TimelineColumn[] = [];
+      let current = '08:00';
+      for (let i = 0; i < 8; i++) {
+        const end = addMins(current, 45);
+        defaultCols.push({ type: 'period', index: i, startTime: current, endTime: end });
+        current = end;
+        if (i === 1) {
+          const bEnd = addMins(current, 10);
+          defaultCols.push({ type: 'break', name: 'Break', startTime: current, endTime: bEnd, duration: 10 });
+          current = bEnd;
+        } else if (i === 3) {
+          const bEnd = addMins(current, 30);
+          defaultCols.push({ type: 'break', name: 'Lunch', startTime: current, endTime: bEnd, duration: 30 });
+          current = bEnd;
+        }
+      }
+      return defaultCols;
+    }
+
+    const cols: TimelineColumn[] = [];
+    let current = schoolConfig.schoolStartTime || '08:00';
+    const duration = schoolConfig.periodDuration || 45;
+    const totalPeriods = schoolConfig.periodsPerDay || 8;
+
+    const breaks = [
+      ...(schoolConfig.breakTimes || []).map((b: any) => ({ ...b, type: 'break' })),
+      ...(schoolConfig.lunchTimes || []).map((b: any) => ({ ...b, type: 'lunch' }))
+    ];
+
+    for (let i = 0; i < totalPeriods; i++) {
+      const end = addMins(current, duration);
+      cols.push({ type: 'period', index: i, startTime: current, endTime: end });
+      current = end;
+
+      const foundBreak = breaks.find((b: any) => b.afterPeriod === i + 1);
+      if (foundBreak) {
+        const bEnd = addMins(current, foundBreak.duration);
+        cols.push({ type: 'break', name: foundBreak.name, startTime: current, endTime: bEnd, duration: foundBreak.duration });
+        current = bEnd;
+      }
+    }
+    return cols;
+  };
+
+  const downloadAsWord = () => {
+    if (!timetable) return;
+    const timeline = getTimeline();
+    const targetClass = classes.find(c => c._id === selectedClassId);
+    const className = targetClass ? `${targetClass.grade}${targetClass.section && targetClass.section !== 'DEFAULT' ? ` - ${targetClass.section}` : ''}` : '';
+
+    const colWidthPct = Math.floor(92 / timeline.length);
+
+    let tableHeadersHtml = `<th width="8%" style="background-color: #4f46e5; color: #ffffff; font-weight: bold; border: 1px solid #cbd5e1; padding: 10px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', Arial, sans-serif;">Day</th>`;
+    timeline.forEach(col => {
+      if (col.type === 'period') {
+        tableHeadersHtml += `<th width="${colWidthPct}%" style="background-color: #f1f5f9; font-weight: bold; border: 1px solid #cbd5e1; padding: 10px; text-align: center; color: #334155; font-size: 10pt; font-family: 'Segoe UI', Arial, sans-serif;">Period ${col.index! + 1}<br/><span style="font-size: 8pt; font-weight: normal; color: #64748b;">${col.startTime} - ${col.endTime}</span></th>`;
+      } else {
+        tableHeadersHtml += `<th width="${colWidthPct}%" style="background-color: #fffbeb; font-weight: bold; border: 1px solid #cbd5e1; padding: 10px; text-align: center; color: #d97706; font-size: 10pt; font-family: 'Segoe UI', Arial, sans-serif;">${col.name}<br/><span style="font-size: 8pt; font-weight: normal; color: #b45309;">${col.startTime} - ${col.endTime}</span></th>`;
+      }
+    });
+
+    let tableRowsHtml = '';
+    days.forEach(day => {
+      let rowHtml = `<tr style="height: 60px;"><td width="8%" style="background-color: #f8fafc; font-weight: bold; border: 1px solid #cbd5e1; padding: 10px; text-align: center; color: #334155; font-size: 10pt; font-family: 'Segoe UI', Arial, sans-serif;">${day.substring(0, 3)}</td>`;
+      timeline.forEach(col => {
+        if (col.type === 'period') {
+          const slot = getSlot(day, col.index!);
+          if (slot) {
+            rowHtml += `
+              <td width="${colWidthPct}%" style="border: 1px solid #cbd5e1; padding: 8px; text-align: center; font-size: 10pt; background-color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif;">
+                <div style="font-weight: bold; color: #1e1b4b;">${slot.subjectId?.name}</div>
+                <div style="font-size: 8pt; color: #64748b; margin-top: 2px;">${(slot.teacherId?.userId as any)?.name || slot.teacherId?.employeeId}</div>
+              </td>
+            `;
+          } else {
+            rowHtml += `<td width="${colWidthPct}%" style="border: 1px solid #cbd5e1; padding: 8px; text-align: center; font-size: 9pt; color: #94a3b8; background-color: #f8fafc; font-style: italic; font-family: 'Segoe UI', Arial, sans-serif;">-</td>`;
+          }
+        } else {
+          rowHtml += `<td width="${colWidthPct}%" style="background-color: #fffbeb; border: 1px solid #cbd5e1; padding: 8px; text-align: center; font-size: 9pt; font-weight: bold; color: #d97706; letter-spacing: 1px; font-family: 'Segoe UI', Arial, sans-serif;">${col.name.toUpperCase()}</td>`;
+        }
+      });
+      rowHtml += '</tr>';
+      tableRowsHtml += rowHtml;
+    });
+
+    const htmlContent = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+      <meta charset="utf-8">
+      <title>Class Timetable - ${className}</title>
+      <!--[if gte mso 9]>
+      <xml>
+        <w:WordDocument>
+          <w:View>Print</w:View>
+          <w:Zoom>100</w:Zoom>
+          <w:DoNotOptimizeForBrowser/>
+        </w:WordDocument>
+      </xml>
+      <![endif]-->
+      <style>
+        @page Section1 {
+          size: 11in 8.5in; /* Landscape */
+          margin: 0.5in 0.5in 0.5in 0.5in;
+          mso-header-margin: 0.5in;
+          mso-footer-margin: 0.5in;
+          mso-paper-source: 0;
+        }
+        div.Section1 {
+          page: Section1;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #334155; margin: 0; }
+        .header-title { text-align: center; color: #1e3a8a; font-size: 22pt; font-weight: bold; margin-bottom: 2px; }
+        .header-sub { text-align: center; color: #475569; font-size: 13pt; margin-bottom: 25px; }
+        table { border-collapse: collapse; width: 100%; border: 1px solid #cbd5e1; }
+      </style>
+      </head>
+      <body>
+        <div class="Section1">
+          <div class="header-title">${schoolConfig?.name || 'School Timetable'}</div>
+          <div class="header-sub">Class Schedule for ${className} (${academicYear})</div>
+          <table width="100%" border="1" cellspacing="0" cellpadding="6">
+            <thead>
+              <tr>${tableHeadersHtml}</tr>
+            </thead>
+            <tbody>
+              ${tableRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${className.replace(/\s+/g, '_')}_Timetable.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-  const periods = [0, 1, 2, 3, 4, 5, 6, 7];
 
   return (
     <div className="space-y-8 font-sans">
@@ -267,14 +452,38 @@ export default function TimetablePage() {
                 <h3 className="font-bold text-xl text-gray-900 dark:text-white font-outfit">Class Schedule View</h3>
                 <p className="text-xs text-gray-500">Select a section. Drag cells to swap, checks automatically run in real-time.</p>
               </div>
+              
+              <div className="flex items-center gap-3">
+                {timetable && (
+                  <>
+                    <button
+                      onClick={() => {
+                        setEditSlots([...timetable.slots]);
+                        setModalError('');
+                        setModalClashList([]);
+                        setIsEditingGrid(true);
+                      }}
+                      className="flex items-center gap-2 bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-zinc-700 text-indigo-600 dark:text-indigo-400 font-semibold px-4 py-2 text-sm rounded-xl transition-all shadow-sm"
+                    >
+                      ✏️ Edit Schedule
+                    </button>
+                    <button
+                      onClick={downloadAsWord}
+                      className="flex items-center gap-2 bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-zinc-700 text-indigo-600 dark:text-indigo-400 font-semibold px-4 py-2 text-sm rounded-xl transition-all shadow-sm"
+                    >
+                      <Download className="h-4 w-4" /> Export Word
+                    </button>
+                  </>
+                )}
 
-              <select
-                value={selectedClassId} onChange={(e) => setSelectedClassId(e.target.value)}
-                className="px-4 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-              >
-                <option value="">Select Class Section</option>
-                {classes.map(c => <option key={c._id} value={c._id}>{c.grade}{c.section && c.section !== 'DEFAULT' ? ` — ${c.section}` : ''}</option>)}
-              </select>
+                <select
+                  value={selectedClassId} onChange={(e) => setSelectedClassId(e.target.value)}
+                  className="px-4 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 bg-white dark:bg-zinc-900"
+                >
+                  <option value="">Select Class Section</option>
+                  {classes.map(c => <option key={c._id} value={c._id}>{c.grade}{c.section && c.section !== 'DEFAULT' ? ` — ${c.section}` : ''}</option>)}
+                </select>
+              </div>
             </div>
 
             {loadingGrid ? (
@@ -293,66 +502,62 @@ export default function TimetablePage() {
                 <div className="flex justify-between items-center bg-indigo-50/50 dark:bg-indigo-950/20 px-4 py-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/30 text-xs">
                   <span className="text-gray-500">Validation Score: <strong className="text-indigo-600 dark:text-indigo-400 text-sm">{timetable.validationScore || 100}/100</strong></span>
                   <span className="text-gray-400 flex items-center gap-1"><HelpCircle className="h-3.5 w-3.5" /> Drag cards to swap slots</span>
-                </div>
-
-                {/* Grid */}
-                <div className="overflow-x-auto">
-                  <table className="w-full table-fixed min-w-[700px] border-collapse">
+                </div>                {/* Grid */}
+                <div className="border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm bg-gray-50/20 dark:bg-zinc-950/20">
+                  <table className="w-full table-fixed border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
-                        <th className="pb-3 text-left w-24">Day</th>
-                        {periods.map((p) => (
-                          <th key={p} className="pb-3 text-center">Period {p + 1}</th>
+                      <tr className="bg-slate-50 dark:bg-zinc-800/40 text-slate-700 dark:text-zinc-300 font-semibold border-b border-gray-200 dark:border-zinc-800">
+                        <th className="p-2 border-r border-gray-200 dark:border-zinc-800 text-center w-14 font-bold">Day</th>
+                        {getTimeline().map((col, idx) => (
+                          <th key={idx} className="p-2 border-r border-gray-200 dark:border-zinc-800 text-center font-bold">
+                            <div>{col.type === 'period' ? `Period ${col.index! + 1}` : col.name}</div>
+                            <div className="text-[9px] font-normal text-gray-400 dark:text-zinc-500 mt-0.5">{col.startTime} – {col.endTime}</div>
+                          </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-150 dark:divide-zinc-850">
+                    <tbody>
                       {days.map((day) => (
-                        <tr key={day}>
-                          <td className="py-4 font-bold text-gray-900 dark:text-white">{day}</td>
-                          {periods.map((p) => {
-                            const slot = getSlot(day, p);
-                            
-                            // Visual helpers for Lunch & Break
-                            const isLunch = p === 4;
-                            const isBreak = p === 2;
-
-                            if (isLunch || isBreak) {
+                        <tr key={day} className="border-b border-gray-150 dark:border-zinc-850 hover:bg-slate-50/30 dark:hover:bg-zinc-900/10">
+                          <td className="p-2 font-bold bg-slate-50 dark:bg-zinc-800/20 border-r border-gray-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-center align-middle">
+                            {day.substring(0, 3)}
+                          </td>
+                          {getTimeline().map((col, idx) => {
+                            if (col.type === 'break') {
                               return (
-                                <td key={p} className="py-2 px-1">
-                                  <div className="bg-gray-100 dark:bg-zinc-800/40 border border-gray-200 dark:border-zinc-800/50 p-2.5 rounded-xl text-center font-bold text-[10px] text-gray-450 uppercase select-none">
-                                    {isLunch ? 'Lunch' : 'Break'}
+                                <td key={idx} className="p-1 border-r border-gray-200 dark:border-zinc-800 bg-amber-50/40 dark:bg-amber-950/10 align-middle">
+                                  <div className="text-center font-bold text-[10px] text-amber-700 dark:text-amber-400 uppercase select-none tracking-wider">
+                                    {col.name}
                                   </div>
                                 </td>
                               );
                             }
 
+                            const slot = getSlot(day, col.index!);
+
                             return (
                               <td
-                                key={p}
-                                className="py-2 px-1"
+                                key={idx}
+                                className="p-1 border-r border-gray-200 dark:border-zinc-800 align-middle"
                                 onDragOver={(e) => e.preventDefault()}
-                                onDrop={(e) => handleDrop(e, day, p)}
+                                onDrop={(e) => handleDrop(e, day, col.index!)}
                               >
                                 {slot ? (
                                   <div
                                     draggable={true}
-                                    onDragStart={(e) => handleDragStart(e, day, p)}
-                                    className="bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-150 dark:border-indigo-900/40 p-2 rounded-xl text-center space-y-1 cursor-grab hover:shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700/60 active:cursor-grabbing transition-premium"
+                                    onDragStart={(e) => handleDragStart(e, day, col.index!)}
+                                    className="bg-white dark:bg-zinc-900 border border-indigo-150 dark:border-indigo-900/50 p-1.5 rounded-lg text-center cursor-grab hover:border-indigo-400 dark:hover:border-indigo-650 transition-all shadow-sm active:cursor-grabbing h-14 flex flex-col justify-center min-w-0"
                                   >
-                                    <p className="font-bold text-xs text-indigo-700 dark:text-indigo-400 truncate">{slot.subjectId?.name}</p>
-                                    <p className="text-[9px] text-gray-500 font-semibold truncate">{(slot.teacherId?.userId as any)?.name || slot.teacherId?.employeeId}</p>
-                                    {slot.roomId && (
-                                      <p className="text-[9px] text-gray-400">Rm {slot.roomId?.roomNumber}</p>
-                                    )}
+                                    <p className="font-bold text-[11px] text-indigo-650 dark:text-indigo-400 truncate">{slot.subjectId?.name}</p>
+                                    <p className="text-[9px] text-gray-400 dark:text-zinc-500 font-medium truncate mt-0.5">{(slot.teacherId?.userId as any)?.name || slot.teacherId?.employeeId}</p>
                                   </div>
                                 ) : (
                                   <div
                                     onDragOver={(e) => e.preventDefault()}
-                                    onDrop={(e) => handleDrop(e, day, p)}
-                                    className="bg-gray-50 dark:bg-zinc-800/10 border border-dashed border-gray-250 dark:border-zinc-800 p-3 rounded-xl text-center text-[10px] text-gray-400 min-h-[64px] flex items-center justify-center"
+                                    onDrop={(e) => handleDrop(e, day, col.index!)}
+                                    className="bg-slate-50/50 dark:bg-zinc-900/10 border border-dashed border-gray-200 dark:border-zinc-800 p-1.5 rounded-lg text-center text-[10px] text-gray-400 h-14 flex items-center justify-center italic"
                                   >
-                                    Free Slot
+                                    Free
                                   </div>
                                 )}
                               </td>
@@ -368,6 +573,159 @@ export default function TimetablePage() {
           </div>
         </div>
       </div>
+      
+      {isEditingGrid && (
+        <div className="fixed inset-0 z-50 bg-white flex flex-col p-6 overflow-hidden">
+          <div className="flex justify-between items-center pb-4 border-b border-gray-200 mb-4 shrink-0">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 font-outfit">Fullscreen Schedule Editor</h2>
+              <p className="text-xs text-gray-505">Edit class period allocations directly. Clashes are checked upon saving.</p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setIsEditingGrid(false)}
+                className="px-4 py-2 border border-gray-250 text-gray-705 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all bg-white"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={modalSaving}
+                onClick={async () => {
+                  setModalSaving(true);
+                  setModalError('');
+                  setModalClashList([]);
+                  try {
+                    await api.put(`/timetable/grid/${timetable._id}`, { slots: editSlots });
+                    setIsEditingGrid(false);
+                    setSuccessBanner('Timetable grid updated successfully!');
+                    setTimeout(() => setSuccessBanner(''), 3000);
+                    fetchTimetableAndVersions(selectedClassId);
+                  } catch (err: any) {
+                    const errRes = err.response?.data;
+                    setModalError(errRes?.message || 'Failed to save timetable changes.');
+                    if (errRes?.clashes) {
+                      setModalClashList(errRes.clashes);
+                    }
+                  } finally {
+                    setModalSaving(false);
+                  }
+                }}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition-all shadow-md disabled:opacity-50"
+              >
+                {modalSaving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+
+          {modalError && (
+            <div className="bg-red-50 text-red-700 p-4 rounded-xl border border-red-200 space-y-2 mb-4 shrink-0 max-h-[120px] overflow-y-auto">
+              <div className="flex items-center gap-2 font-bold text-xs">
+                <AlertCircle className="h-4 w-4 text-red-650" /> {modalError}
+              </div>
+              {modalClashList.length > 0 && (
+                <ul className="list-disc pl-6 text-[10px] space-y-1">
+                  {modalClashList.map((clash, idx) => (
+                    <li key={idx}>{clash.message}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {/* Timetable Edit Grid */}
+          <div className="flex-1 overflow-auto border border-gray-200 rounded-xl bg-gray-50/20">
+            <table className="w-full table-fixed border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 text-slate-700 font-semibold border-b border-gray-200">
+                  <th className="p-3 border-r border-gray-200 text-center w-16 font-bold bg-slate-50">Day</th>
+                  {getTimeline().map((col, idx) => (
+                    <th key={idx} className="p-3 border-r border-gray-200 text-center font-bold bg-slate-50">
+                      <div>{col.type === 'period' ? `Period ${col.index! + 1}` : col.name}</div>
+                      <div className="text-[9px] font-normal text-gray-400 mt-0.5">{col.startTime} – {col.endTime}</div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {days.map((day) => (
+                  <tr key={day} className="border-b border-gray-150">
+                    <td className="p-3 font-bold bg-slate-50 border-r border-gray-200 text-slate-700 text-center align-middle">
+                      {day.substring(0, 3)}
+                    </td>
+                    {getTimeline().map((col, idx) => {
+                      if (col.type === 'break') {
+                        return (
+                          <td key={idx} className="p-2 border-r border-gray-200 bg-amber-50/40 align-middle">
+                            <div className="text-center font-bold text-[10px] text-amber-700 uppercase select-none tracking-wider">
+                              {col.name}
+                            </div>
+                          </td>
+                        );
+                      }
+
+                      const currentSlot = editSlots.find(s => s.dayOfWeek === day && s.periodIndex === col.index);
+                      const targetClass = classes.find(c => c._id === selectedClassId);
+
+                      return (
+                        <td key={idx} className="p-2 border-r border-gray-200 align-middle bg-white">
+                          <div className="space-y-1.5 min-w-0">
+                            <select
+                              value={currentSlot ? currentSlot.subjectId?._id || currentSlot.subjectId : ''}
+                              onChange={(e) => {
+                                const selectedSubId = e.target.value;
+                                const newSlots = [...editSlots];
+                                const slotIdx = newSlots.findIndex(s => s.dayOfWeek === day && s.periodIndex === col.index);
+                                
+                                if (selectedSubId === '') {
+                                  if (slotIdx > -1) {
+                                    newSlots.splice(slotIdx, 1);
+                                  }
+                                } else {
+                                  const req = targetClass?.subjectRequirements.find((r: any) => (r.subjectId?._id || r.subjectId) === selectedSubId);
+                                  const updatedSlot = {
+                                    dayOfWeek: day,
+                                    periodIndex: col.index!,
+                                    subjectId: selectedSubId,
+                                    teacherId: req?.teacherId?._id || req?.teacherId,
+                                    isLab: !!req?.labRequired
+                                  };
+                                  if (slotIdx > -1) {
+                                    newSlots[slotIdx] = updatedSlot;
+                                  } else {
+                                    newSlots.push(updatedSlot);
+                                  }
+                                }
+                                setEditSlots(newSlots);
+                              }}
+                              className="w-full text-[11px] p-1 border border-slate-200 rounded focus:outline-none bg-white font-semibold text-slate-800"
+                            >
+                              <option value="">Free Slot</option>
+                              {targetClass?.subjectRequirements.map((req: any, sIdx: number) => (
+                                <option key={sIdx} value={req.subjectId?._id || req.subjectId}>
+                                  {req.subjectId?.name || 'Subject'}
+                                </option>
+                              ))}
+                            </select>
+
+                            {currentSlot && (
+                              <div className="text-[9px] text-gray-500 font-semibold text-center truncate">
+                                {(() => {
+                                  const req = targetClass?.subjectRequirements.find((r: any) => (r.subjectId?._id || r.subjectId) === (currentSlot.subjectId?._id || currentSlot.subjectId));
+                                  return (req?.teacherId?.userId as any)?.name || req?.teacherId?.employeeId || 'Teacher';
+                                })()}
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
