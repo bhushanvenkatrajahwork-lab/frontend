@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --color-indigo-150: #e0e4ff;
+  --color-indigo-550: #5a5dec;
+  --color-indigo-650: #4f46e5;
+}
+
 @layer base {
   :root {
     --background: 0 0% 98%;
@@ -165,8 +171,8 @@ select option {
   border-color: #e2e8f0 !important;
 }
 
-/* Sidebar Specific Override: ensure sidebar text doesn't turn white/invisible */
-aside, aside * {
+/* Sidebar Specific Override: ensure sidebar text doesn't turn white/invisible, except for tooltips */
+aside, aside *:not(.tooltip-content, .tooltip-content *) {
   color: #0f172a !important;
 }
 aside button.bg-indigo-600 {
@@ -185,4 +191,33 @@ aside button.bg-indigo-650 * {
 }
 aside button:hover {
   background-color: #f1f5f9 !important;
+}
+
+/* Sidebar tooltip styling for collapsed state */
+.tooltip-content {
+  background-color: #1e1b4b !important; /* Premium Indigo-950 dark bg */
+  color: #ffffff !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  padding: 0.375rem 0.625rem !important;
+  border-radius: 0.375rem !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+  pointer-events: none;
+  position: absolute;
+  left: 100%;
+  margin-left: 1rem;
+  opacity: 0;
+  white-space: nowrap;
+  z-index: 50;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transform: translateX(-6px);
+}
+
+.tooltip-content * {
+  color: #ffffff !important;
+}
+
+.group:hover .tooltip-content {
+  opacity: 1 !important;
+  transform: translateX(0) !important;
 }
