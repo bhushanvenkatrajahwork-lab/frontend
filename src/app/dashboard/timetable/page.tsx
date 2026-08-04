@@ -449,14 +449,14 @@ export default function TimetablePage() {
             </div>
 
             {/* SUBJECT WEEKLY PERIODS CONFIGURATION */}
-            <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 flex-1 flex flex-col min-h-0">
-              <div className="flex justify-between items-end mb-4 shrink-0">
-                <h3 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-wider">CLASS WEEKLY PERIODS</h3>
-                <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded-md">
-                  For selected class
-                </span>
+            <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-zinc-800">
+              <div className="flex justify-between items-center">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  Class Weekly Periods
+                </label>
+                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">For selected class</span>
               </div>
-              <div className="space-y-3 overflow-y-auto flex-1 pr-1 custom-scrollbar">
+              <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1 custom-scrollbar">
                 {!selectedClassId ? (
                    <p className="text-xs text-gray-500 text-center py-6">Select a class section from the dropdown on the right to edit its curriculum.</p>
                 ) : (
