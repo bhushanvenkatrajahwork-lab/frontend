@@ -121,8 +121,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {/* SIDEBAR PANEL */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 bg-white dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 flex flex-col justify-between transition-all duration-300 transform lg:translate-x-0 ${
-          isCollapsed ? 'lg:w-20 p-4' : 'lg:w-60 p-5'
-        } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} w-60`}
+          isCollapsed ? 'lg:w-20 p-4' : 'lg:w-52 p-4'
+        } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} w-52`}
       >
         {/* COLLAPSE/EXPAND TOGGLE BUTTON FOR DESKTOP */}
         <button
@@ -140,8 +140,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className={`transition-opacity duration-200 ${isCollapsed ? 'lg:hidden' : 'block'}`}>
-              <span className="font-bold text-lg tracking-tight">TIMETABLE</span>
-              <span className="font-extralight text-indigo-500 text-lg ml-0.5 font-outfit">AI</span>
+              <span className="font-semibold text-base tracking-tight text-slate-900 dark:text-white">Timetable</span>
+              <span className="font-medium text-indigo-600 text-base ml-1">AI</span>
             </div>
           </div>
 
@@ -159,11 +159,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       router.push(item.path);
                       setSidebarOpen(false);
                     }}
-                    className={`group relative w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-premium ${
+                    className={`group relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-premium ${
                       isActive ? activeLinkClass : inactiveLinkClass
-                    } ${isCollapsed ? 'lg:justify-center lg:px-0' : 'lg:justify-start lg:px-4'}`}
+                    } ${isCollapsed ? 'lg:justify-center lg:px-0' : 'lg:justify-start lg:px-3'}`}
                   >
-                    <Icon className="h-5 w-5 shrink-0" />
+                    <Icon className="h-4.5 w-4.5 shrink-0" />
                     <span className={`transition-opacity duration-200 whitespace-nowrap ${isCollapsed ? 'lg:hidden' : 'block'}`}>
                       {item.name}
                     </span>
@@ -180,14 +180,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
 
         {/* User profile section */}
-        <div className={`space-y-4 pt-4 border-t border-gray-200 dark:border-zinc-800 ${isCollapsed ? 'lg:items-center' : ''}`}>
-          <div className={`group relative flex items-center gap-3 ${isCollapsed ? 'lg:justify-center w-full' : ''}`}>
-            <div className="bg-indigo-100 dark:bg-zinc-800 p-2.5 rounded-xl text-indigo-600 dark:text-indigo-400 shrink-0">
-              <UserCheck className="h-5 w-5" />
+        <div className={`space-y-3 pt-4 border-t border-gray-200 dark:border-zinc-800 ${isCollapsed ? 'lg:items-center' : ''}`}>
+          <div className={`group relative flex items-center gap-2.5 ${isCollapsed ? 'lg:justify-center w-full' : ''}`}>
+            <div className="bg-indigo-100 dark:bg-zinc-800 p-2 rounded-lg text-indigo-600 dark:text-indigo-400 shrink-0">
+              <UserCheck className="h-4.5 w-4.5" />
             </div>
             <div className={`min-w-0 ${isCollapsed ? 'lg:hidden' : 'block'}`}>
-              <p className="font-semibold text-sm truncate">{user.name}</p>
-              <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-indigo-550/10 text-indigo-600 dark:text-indigo-400 border border-indigo-550/20">
+              <p className="font-semibold text-xs truncate">{user.name}</p>
+              <span className="inline-block px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-indigo-550/10 text-indigo-600 dark:text-indigo-400 border border-indigo-550/20">
                 {roleLabels[user.role]}
               </span>
             </div>
@@ -201,11 +201,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
           <button
             onClick={handleLogout}
-            className={`group relative w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-premium ${
-              isCollapsed ? 'lg:justify-center lg:px-0' : 'lg:justify-start lg:px-4'
+            className={`group relative w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-premium ${
+              isCollapsed ? 'lg:justify-center lg:px-0' : 'lg:justify-start lg:px-3'
             }`}
           >
-            <LogOut className="h-5 w-5 shrink-0" />
+            <LogOut className="h-4.5 w-4.5 shrink-0" />
             <span className={`transition-opacity duration-200 ${isCollapsed ? 'lg:hidden' : 'block'}`}>Sign Out</span>
             {/* Tooltip for collapsed state */}
             {isCollapsed && (
@@ -218,10 +218,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* MAIN VIEW AREA */}
-      <main className={`flex-1 p-6 lg:p-10 pt-16 lg:pt-10 overflow-y-auto transition-all duration-300 ${
-        isCollapsed ? 'lg:ml-20' : 'lg:ml-60'
+      <main className={`flex-1 p-6 lg:p-8 pt-16 lg:pt-8 overflow-y-auto transition-all duration-300 ${
+        isCollapsed ? 'lg:ml-20' : 'lg:ml-52'
       }`}>
-        <div className="max-w-6xl mx-auto">{children}</div>
+        <div className="max-w-7xl mx-auto">{children}</div>
       </main>
     </div>
   );

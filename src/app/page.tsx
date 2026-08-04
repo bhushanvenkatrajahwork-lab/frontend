@@ -64,21 +64,21 @@ export default function EntryPage() {
         {/* Top Header */}
         <div className="flex items-center gap-3 relative z-10">
           <div className="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-600/30">
-            <GraduationCap className="h-6 w-6" />
+            <GraduationCap className="h-5 w-5" />
           </div>
           <div>
-            <span className="font-bold text-xl tracking-tight">TIMETABLE</span>
-            <span className="font-extralight text-indigo-400 text-xl ml-1 tracking-wider font-outfit">AI</span>
+            <span className="font-semibold text-lg tracking-tight">Timetable</span>
+            <span className="font-medium text-indigo-400 text-lg ml-1">AI</span>
           </div>
         </div>
 
         {/* Feature Cards Grid */}
         <div className="my-auto py-12 lg:py-0 max-w-xl relative z-10">
-          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight font-outfit leading-tight mb-6">
+          <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight leading-tight mb-5">
             Enterprise Scheduling <br />
-            <span className="text-indigo-400">Driven by Fairness.</span>
+            <span className="text-indigo-400 font-medium">Driven by Fairness.</span>
           </h1>
-          <p className="text-gray-300 text-lg mb-8 leading-relaxed">
+          <p className="text-gray-300 text-base mb-7 leading-relaxed font-normal">
             A production-ready scheduling coordinator for colleges, academies, and schools. Automatically balances classroom workloads, prevents conflict clashing, and coordinates substitutions with a transparent credit system.
           </p>
 

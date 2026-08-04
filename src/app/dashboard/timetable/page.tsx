@@ -2,10 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '../../../services/api';
+import { useToast } from '../../../context/ToastContext';
 import { Play, Calendar, AlertCircle, RotateCcw, ShieldCheck, HelpCircle, Download } from 'lucide-react';
 
 export default function TimetablePage() {
+  const { toast } = useToast();
   const [classes, setClasses] = useState<any[]>([]);
+  const [subjects, setSubjects] = useState<any[]>([]);
+  const [subjectPeriods, setSubjectPeriods] = useState<{ [id: string]: number }>({});
   const [selectedClassId, setSelectedClassId] = useState('');
   const [timetable, setTimetable] = useState<any>(null);
   const [versions, setVersions] = useState<any[]>([]);
@@ -32,6 +36,20 @@ export default function TimetablePage() {
   const [modalError, setModalError] = useState('');
   const [modalClashList, setModalClashList] = useState<any[]>([]);
   const [modalSaving, setModalSaving] = useState(false);
+
+  const fetchSubjects = async () => {
+    try {
+      const res = await api.get('/config/subjects');
+      setSubjects(res.data);
+      const initialMap: { [id: string]: number } = {};
+      res.data.forEach((s: any) => {
+        initialMap[s._id] = s.weeklyRequirements || 4;
+      });
+      setSubjectPeriods(initialMap);
+    } catch (err) {
+      console.error('Error fetching subjects', err);
+    }
+  };
 
   const fetchClasses = async () => {
     try {
@@ -79,6 +97,7 @@ export default function TimetablePage() {
 
   useEffect(() => {
     fetchClasses();
+    fetchSubjects();
     fetchSchoolConfig();
   }, []);
 
@@ -95,14 +114,25 @@ export default function TimetablePage() {
     setErrorBanner('');
     setSuccessBanner('');
     try {
+      // Update any modified subject weekly period requirements
+      for (const sub of subjects) {
+        const updatedVal = subjectPeriods[sub._id];
+        if (updatedVal !== undefined && updatedVal !== sub.weeklyRequirements) {
+          try {
+            await api.put(`/config/subjects/${sub._id}`, { weeklyRequirements: updatedVal });
+          } catch (err) {
+            console.error('Error updating subject weekly periods', err);
+          }
+        }
+      }
+
       await api.post('/timetable/generate', { academicYear, periodsPerDay: 8 });
-      setSuccessBanner('Master timetables generated and validated successfully!');
-      setTimeout(() => setSuccessBanner(''), 5000);
+      toast.success('Master timetables generated and validated successfully!');
       if (selectedClassId) {
         fetchTimetableAndVersions(selectedClassId);
       }
     } catch (err: any) {
-      setErrorBanner('Failed to generate timetable: ' + (err.response?.data?.message || err.message));
+      toast.error('Failed to generate timetable: ' + (err.response?.data?.message || err.message));
     } finally {
       setGenerating(false);
     }
@@ -112,13 +142,12 @@ export default function TimetablePage() {
   const handleRestoreVersion = async (versionId: string) => {
     try {
       await api.post('/timetable/restore', { versionId });
-      setSuccessBanner('Timetable restored successfully!');
-      setTimeout(() => setSuccessBanner(''), 4000);
+      toast.success('Timetable restored successfully!');
       if (selectedClassId) {
         fetchTimetableAndVersions(selectedClassId);
       }
     } catch (err: any) {
-      setErrorBanner('Failed to restore snapshot: ' + (err.response?.data?.message || err.message));
+      toast.error('Failed to restore snapshot: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -285,7 +314,7 @@ export default function TimetablePage() {
             rowHtml += `<td width="${colWidthPct}%" style="border: 1px solid #cbd5e1; padding: 8px; text-align: center; font-size: 9pt; color: #94a3b8; background-color: #f8fafc; font-style: italic; font-family: 'Segoe UI', Arial, sans-serif;">-</td>`;
           }
         } else {
-          rowHtml += `<td width="${colWidthPct}%" style="background-color: #fffbeb; border: 1px solid #cbd5e1; padding: 8px; text-align: center; font-size: 9pt; font-weight: bold; color: #d97706; letter-spacing: 1px; font-family: 'Segoe UI', Arial, sans-serif;">${col.name.toUpperCase()}</td>`;
+          rowHtml += `<td width="${colWidthPct}%" style="background-color: #fffbeb; border: 1px solid #cbd5e1; padding: 8px; text-align: center; font-size: 9pt; font-weight: bold; color: #d97706; letter-spacing: 1px; font-family: 'Segoe UI', Arial, sans-serif;">${(col.name || 'BREAK').toUpperCase()}</td>`;
         }
       });
       rowHtml += '</tr>';
@@ -354,11 +383,11 @@ export default function TimetablePage() {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold font-outfit text-gray-900 dark:text-white">Central Timetable Coordinator</h1>
-          <p className="text-gray-500 mt-1">Generate conflict-free master schedules, perform drag-and-drop swaps, and inspect validation logs.</p>
+          <h1 className="text-xl font-semibold text-slate-800 dark:text-white">Central Timetable Coordinator</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Generate conflict-free master schedules, perform drag-and-drop swaps, and inspect validation logs.</p>
         </div>
       </div>
 
@@ -401,6 +430,43 @@ export default function TimetablePage() {
                 type="text" required value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
+            </div>
+
+            {/* SUBJECT WEEKLY PERIODS CONFIGURATION */}
+            <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-zinc-800">
+              <div className="flex justify-between items-center">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  Subject Weekly Periods
+                </label>
+                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">Set before run</span>
+              </div>
+
+              <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                {subjects.length === 0 ? (
+                  <p className="text-xs text-gray-400 italic">No subjects onboarded.</p>
+                ) : (
+                  subjects.map((sub) => (
+                    <div key={sub._id} className="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-zinc-700/60 text-xs">
+                      <div className="min-w-0 pr-2">
+                        <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">{sub.name}</p>
+                        <p className="text-[10px] text-slate-400">{sub.code}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-1 rounded-lg">
+                        <input
+                          type="number" required min={1} max={12}
+                          value={subjectPeriods[sub._id] ?? 4}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value) || 1;
+                            setSubjectPeriods(prev => ({ ...prev, [sub._id]: val }));
+                          }}
+                          className="w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent font-bold text-indigo-600 dark:text-indigo-400"
+                        />
+                        <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
 
             <button

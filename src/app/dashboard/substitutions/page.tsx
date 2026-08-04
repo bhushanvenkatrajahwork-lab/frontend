@@ -49,68 +49,68 @@ export default function SubstitutionsPage() {
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold font-outfit text-gray-900 dark:text-white">Substitution Coordinator</h1>
-          <p className="text-gray-500 mt-1">Review workload balance ledgers, audit cover assignments, and inspect teacher credits.</p>
+          <h1 className="text-xl font-semibold text-slate-800 dark:text-white">Substitution Coordinator</h1>
+          <p className="text-xs text-slate-500 mt-0.5">Review workload balance ledgers, audit cover assignments, and inspect teacher credits.</p>
         </div>
         <button
           onClick={fetchMetricsAndSubs}
-          className="flex items-center gap-2 bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-zinc-700 text-indigo-600 dark:text-indigo-400 px-4 py-2 rounded-xl text-sm font-semibold transition-premium"
+          className="flex items-center gap-2 bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 dark:hover:bg-zinc-700 text-indigo-600 dark:text-indigo-400 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-premium"
         >
-          <RefreshCw className="h-4 w-4" /> Refresh Logs
+          <RefreshCw className="h-3.5 w-3.5" /> Refresh Logs
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* WORKLOAD DISTRIBUTION CHARTS */}
-        <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+        <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 space-y-5 shadow-xs">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white font-outfit flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-indigo-600" /> Fairness Ledger
+            <h2 className="text-base font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-indigo-600" /> Fairness Ledger
             </h2>
-            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getFairnessColor(fairnessScore)}`}>
+            <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-medium border ${getFairnessColor(fairnessScore)}`}>
               Index: {fairnessScore}%
             </span>
           </div>
 
-          <p className="text-xs text-gray-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             The platform allocates substitutions to the free teacher with the lowest credit balance (1 credit earned per coverage). A lower credit standard deviation denotes a more even distribution.
           </p>
 
-          <div className="bg-gray-50 dark:bg-zinc-850/30 p-4 rounded-xl border border-gray-150 dark:border-zinc-800/40 grid grid-cols-2 gap-4 text-center">
+          <div className="bg-slate-50 dark:bg-zinc-850/30 p-3.5 rounded-lg border border-slate-100 dark:border-zinc-800/40 grid grid-cols-2 gap-4 text-center">
             <div>
-              <p className="text-[10px] uppercase font-bold text-gray-400">Total Teachers</p>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-1">{teacherCredits.length}</h3>
+              <p className="text-[10px] uppercase font-medium text-slate-400">Total Teachers</p>
+              <h3 className="text-lg font-semibold text-slate-800 dark:text-white mt-0.5">{teacherCredits.length}</h3>
             </div>
             <div>
-              <p className="text-[10px] uppercase font-bold text-gray-400">Std Dev (&sigma;)</p>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-1">{stdDev.toFixed(2)}</h3>
+              <p className="text-[10px] uppercase font-medium text-slate-400">Std Dev (&sigma;)</p>
+              <h3 className="text-lg font-semibold text-slate-800 dark:text-white mt-0.5">{stdDev.toFixed(2)}</h3>
             </div>
           </div>
 
           {/* Simple Visual Credits Meter */}
-          <div className="space-y-4 pt-2">
-            <h4 className="font-semibold text-xs text-gray-450 uppercase tracking-wider">Teacher Credit Balances</h4>
+          <div className="space-y-3 pt-1">
+            <h4 className="font-medium text-[11px] text-slate-400 uppercase tracking-wider">Teacher Credit Balances</h4>
             {teacherCredits.length === 0 ? (
-              <p className="text-gray-500 text-xs text-center">No teacher credit metrics available.</p>
+              <p className="text-slate-400 text-xs text-center py-2">No teacher credit metrics available.</p>
             ) : (
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
                 {teacherCredits.map((item: any, idx: number) => {
                   // Determine max credits for sizing bars
                   const maxVal = Math.max(...teacherCredits.map((c: any) => c.credits), 1);
                   const pct = Math.round((item.credits / maxVal) * 100);
                   return (
                     <div key={idx} className="space-y-1 text-xs">
-                      <div className="flex justify-between font-semibold">
-                        <span className="text-gray-700 dark:text-zinc-300">{item.name} ({item.employeeId})</span>
-                        <span className="text-indigo-650 dark:text-indigo-400 font-bold">{item.credits} Credits</span>
+                      <div className="flex justify-between font-medium">
+                        <span className="text-slate-700 dark:text-zinc-300">{item.name} ({item.employeeId})</span>
+                        <span className="text-indigo-600 dark:text-indigo-400 font-medium">{item.credits} Credits</span>
                       </div>
-                      <div className="h-2 w-full bg-gray-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                         <div
                           style={{ width: `${pct}%` }}
-                          className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full"
+                          className="h-full bg-indigo-500 rounded-full"
                         />
                       </div>
                     </div>
@@ -122,9 +122,9 @@ export default function SubstitutionsPage() {
         </div>
 
         {/* ACTIVE SUBSTITUTION ASSIGNMENTS TABLE */}
-        <div className="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-outfit flex items-center gap-2">
-            <HeartHandshake className="h-5 w-5 text-indigo-600" /> Active Allocations
+        <div className="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+            <HeartHandshake className="h-4 w-4 text-indigo-600" /> Active Allocations
           </h2>
 
           {substitutions.length === 0 ? (

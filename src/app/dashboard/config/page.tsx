@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '../../../services/api';
+import { useToast } from '../../../context/ToastContext';
 import { Plus, Sliders, Users, School, BookOpen, Layers, CheckCircle, Download, Upload, Info, FileSpreadsheet, AlertCircle, Edit, Trash2, Clock } from 'lucide-react';
 
 export default function ConfigPage() {
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('teachers');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -23,6 +25,20 @@ export default function ConfigPage() {
   const [scheduleEndTime, setScheduleEndTime] = useState('15:00');
   const [periodDuration, setPeriodDuration] = useState(45);
   const [periodsPerDay, setPeriodsPerDay] = useState(8);
+
+  useEffect(() => {
+    fetchData();
+    fetchScheduleConfig();
+  }, []);
+
+  const triggerNotification = (msg: string, isError: boolean = false) => {
+    if (isError) {
+      toast.error(msg);
+    } else {
+      toast.success(msg);
+    }
+  };
+
   const [scheduleBreaks, setScheduleBreaks] = useState<{ name: string; afterPeriod: number; duration: number }[]>([
     { name: 'Short Break', afterPeriod: 2, duration: 10 },
     { name: 'Lunch Break', afterPeriod: 4, duration: 30 }
@@ -343,20 +359,24 @@ export default function ConfigPage() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-    fetchScheduleConfig();
-  }, []);
+  const getFilteredTeachersForSubject = (subjectId: string) => {
+    if (!subjectId) return teachers;
+    const subObj = subjects.find(s => s._id === subjectId);
+    if (!subObj || !subObj.departmentId) return teachers;
 
-  const triggerNotification = (msg: string, isError: boolean = false) => {
-    if (isError) {
-      setError(msg);
-      setTimeout(() => setError(''), 4000);
-    } else {
-      setMessage(msg);
-      setTimeout(() => setMessage(''), 4000);
-    }
+    const subDeptId = typeof subObj.departmentId === 'object' ? subObj.departmentId._id?.toString() : subObj.departmentId?.toString();
+    if (!subDeptId) return teachers;
+
+    const matched = teachers.filter(t => {
+      if (!t.departmentId) return false;
+      const tDeptId = typeof t.departmentId === 'object' ? t.departmentId._id?.toString() : t.departmentId?.toString();
+      return tDeptId === subDeptId;
+    });
+
+    return matched.length > 0 ? matched : teachers;
   };
+
+
 
   // --- SUBMIT HANDLERS ---
   const handleAddTeacher = async (e: React.FormEvent) => {
@@ -682,22 +702,11 @@ export default function ConfigPage() {
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       <div>
-        <h1 className="text-3xl font-extrabold font-outfit text-gray-900 dark:text-white">Configuration Panel</h1>
-        <p className="text-gray-500 mt-1">Configure your staff details, departments, labs, and grade curricula.</p>
+        <h1 className="text-xl font-semibold text-slate-800 dark:text-white">Configuration Panel</h1>
+        <p className="text-xs text-slate-500 mt-0.5">Configure your staff details, departments, labs, and grade curricula.</p>
       </div>
-
-      {message && (
-        <div className="bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 p-4 rounded-xl border border-green-200 dark:border-green-900/30 flex items-center gap-2">
-          <CheckCircle className="h-5 w-5" /> {message}
-        </div>
-      )}
-      {error && (
-        <div className="bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 p-4 rounded-xl border border-red-200 dark:border-red-900/30 flex items-center gap-2">
-          <CheckCircle className="h-5 w-5 text-red-500" /> {error}
-        </div>
-      )}
 
       {/* Tabs Menu */}
       <div className="flex bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-1.5 rounded-xl shadow-sm overflow-x-auto max-w-full">
@@ -1003,21 +1012,12 @@ export default function ConfigPage() {
                         className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Code</label>
-                        <input
-                          type="text" required placeholder="MATH101" value={sCode} onChange={(e) => setSCode(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Weekly Periods</label>
-                        <input
-                          type="number" required min={1} max={10} value={sWeeklyReq} onChange={(e) => setSWeeklyReq(parseInt(e.target.value))}
-                          className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                        />
-                      </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Code</label>
+                      <input
+                        type="text" required placeholder="MATH101" value={sCode} onChange={(e) => setSCode(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Instructional Type</label>
@@ -1065,7 +1065,7 @@ export default function ConfigPage() {
                       <Info className="h-4 w-4 shrink-0" /> CSV Template Instructions
                     </p>
                     <p className="text-gray-650 dark:text-gray-400 text-left">
-                      Upload a CSV containing: <strong>Subject Code, Subject Name, Department Name, Weekly Periods, Type</strong>.
+                      Upload a CSV containing: <strong>Subject Code, Subject Name, Department Name, Type</strong>.
                       <br/>
                       <span className="text-[10px] text-gray-450 dark:text-zinc-500 italic">Departments will be created automatically if they do not exist. Type: THEORY, PRACTICAL, or COMBINED.</span>
                     </p>
@@ -1129,7 +1129,6 @@ export default function ConfigPage() {
                     <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
                       <th className="pb-2">Code</th>
                       <th className="pb-2">Name</th>
-                      <th className="pb-2 text-center">Periods/Week</th>
                       <th className="pb-2 text-right">Action</th>
                     </tr>
                   </thead>
@@ -1143,7 +1142,6 @@ export default function ConfigPage() {
                             <span className="bg-purple-50 text-purple-600 dark:bg-purple-950/20 text-[9px] uppercase px-1.5 py-0.5 rounded font-bold">Lab</span>
                           )}
                         </td>
-                        <td className="py-3 text-center text-gray-500 font-semibold">{sub.weeklyRequirements}</td>
                         <td className="py-3 text-right">
                           <div className="inline-flex items-center gap-2">
                             <button
@@ -1531,72 +1529,92 @@ export default function ConfigPage() {
                         </button>
                       </div>
 
-                      <div className="space-y-2.5 max-h-[220px] overflow-y-auto">
+                      <div className="space-y-3">
                         {cRequirements.map((row, index) => {
                           const subObj = subjects.find(s => s._id === row.subjectId);
                           if (subObj && subObj.type === 'EXTRA') return null; // render in extra section instead
                           
+                          const filteredTeachers = getFilteredTeachersForSubject(row.subjectId);
+
                           return (
-                            <div key={index} className="flex gap-2 items-center bg-gray-50 p-2.5 rounded-xl border border-gray-200">
-                              {/* Subject Select */}
-                              <select
-                                required value={row.subjectId} onChange={(e) => {
-                                  const sObj = subjects.find(s => s._id === e.target.value);
-                                  updateRequirementRow(index, 'subjectId', e.target.value);
-                                  if (sObj) {
-                                    updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL');
-                                    updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements);
-                                  }
-                                }}
-                                className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 text-xs focus:outline-none bg-white"
-                              >
-                                <option value="">Select Subject</option>
-                                {subjects.filter(s => s.type !== 'EXTRA').map(s => (
-                                  <option key={s._id} value={s._id}>{s.name} ({s.code})</option>
-                                ))}
-                              </select>
+                            <div key={index} className="bg-slate-50 dark:bg-zinc-800/30 p-3 rounded-xl border border-slate-200 dark:border-zinc-700/60 shadow-xs space-y-2.5">
+                              {/* Line 1: Subject Select & Teacher Select */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                  <select
+                                    required value={row.subjectId} onChange={(e) => {
+                                      const selectedSubId = e.target.value;
+                                      const sObj = subjects.find(s => s._id === selectedSubId);
+                                      updateRequirementRow(index, 'subjectId', selectedSubId);
+                                      if (sObj) {
+                                        updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL');
+                                        updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements || 4);
+                                        
+                                        const validTeachers = getFilteredTeachersForSubject(selectedSubId);
+                                        if (row.teacherId && !validTeachers.some(t => t._id === row.teacherId)) {
+                                          updateRequirementRow(index, 'teacherId', '');
+                                        }
+                                      }
+                                    }}
+                                    className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate"
+                                  >
+                                    <option value="">Select Subject</option>
+                                    {subjects.filter(s => s.type !== 'EXTRA').map(s => (
+                                      <option key={s._id} value={s._id}>{s.name} ({s.code})</option>
+                                    ))}
+                                  </select>
+                                </div>
 
-                              {/* Teacher Select */}
-                              <select
-                                required value={row.teacherId} onChange={(e) => updateRequirementRow(index, 'teacherId', e.target.value)}
-                                className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 text-xs focus:outline-none bg-white"
-                              >
-                                <option value="">Select Teacher</option>
-                                {teachers.map(t => (
-                                  <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>
-                                ))}
-                              </select>
-
-                              {/* Weekly Hours */}
-                              <div className="flex items-center gap-1">
-                                <input
-                                  type="number" required min={1} max={12} value={row.weeklyPeriods}
-                                  onChange={(e) => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value))}
-                                  className="w-11 px-1 py-1.5 rounded border border-gray-200 text-xs text-center focus:outline-none bg-white"
-                                />
-                                <span className="text-[10px] text-gray-400">hr</span>
+                                <div>
+                                  <select
+                                    required value={row.teacherId} onChange={(e) => updateRequirementRow(index, 'teacherId', e.target.value)}
+                                    className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate"
+                                  >
+                                    <option value="">Select Teacher</option>
+                                    {filteredTeachers.map(t => (
+                                      <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>
+                                    ))}
+                                  </select>
+                                </div>
                               </div>
 
-                              {/* Preference Dropdown */}
-                              <select
-                                value={row.preference || 5} onChange={(e) => updateRequirementRow(index, 'preference', parseInt(e.target.value))}
-                                className="w-20 px-1 py-1.5 rounded border border-gray-200 text-xs focus:outline-none bg-white"
-                              >
-                                <option value="1">1st Pref</option>
-                                <option value="2">2nd Pref</option>
-                                <option value="3">3rd Pref</option>
-                                <option value="4">4th Pref</option>
-                                <option value="5">5th Pref</option>
-                                <option value="6">6th Pref</option>
-                                <option value="7">7th Pref</option>
-                              </select>
+                              {/* Line 2: Weekly Hours, Preference, & Remove Button */}
+                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 dark:border-zinc-700/60">
+                                <div className="flex items-center gap-2">
+                                  {/* Weekly Hours */}
+                                  <div className="flex items-center gap-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-1 rounded-lg">
+                                    <span className="text-[10px] text-slate-400 font-medium">Load:</span>
+                                    <input
+                                      type="number" required min={1} max={12} value={row.weeklyPeriods}
+                                      onChange={(e) => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value))}
+                                      className="w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent font-medium"
+                                    />
+                                    <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
+                                  </div>
 
-                              <button
-                                type="button" onClick={() => removeRequirementRow(index)}
-                                className="text-xs text-red-500 hover:text-red-700 px-1 py-1 font-semibold"
-                              >
-                                Remove
-                              </button>
+                                  {/* Preference Dropdown */}
+                                  <select
+                                    value={row.preference || 5} onChange={(e) => updateRequirementRow(index, 'preference', parseInt(e.target.value))}
+                                    className="w-24 pl-2 pr-6 py-1 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate"
+                                  >
+                                    <option value="1">1st Pref</option>
+                                    <option value="2">2nd Pref</option>
+                                    <option value="3">3rd Pref</option>
+                                    <option value="4">4th Pref</option>
+                                    <option value="5">5th Pref</option>
+                                    <option value="6">6th Pref</option>
+                                    <option value="7">7th Pref</option>
+                                  </select>
+                                </div>
+
+                                {/* Remove Button */}
+                                <button
+                                  type="button" onClick={() => removeRequirementRow(index)}
+                                  className="text-xs text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2.5 py-1 rounded-lg font-medium transition-all"
+                                >
+                                  Remove
+                                </button>
+                              </div>
                             </div>
                           );
                         })}
@@ -1604,16 +1622,16 @@ export default function ConfigPage() {
                     </div>
 
                     {/* SECTION 2: EXTRA & ACTIVITY PERIODS */}
-                    <div className="space-y-3 pt-4 border-t border-gray-150">
+                    <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-zinc-800">
                       <div className="flex justify-between items-center">
-                        <h3 className="font-semibold text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wider">Extra & Activity Periods</h3>
+                        <h3 className="font-semibold text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Extra & Activity Periods</h3>
                         <button
                           type="button" onClick={() => {
                             const firstExtra = subjects.find(s => s.type === 'EXTRA');
                             setCRequirements([...cRequirements, {
                               subjectId: firstExtra ? firstExtra._id : '',
                               teacherId: '',
-                              weeklyPeriods: firstExtra ? firstExtra.weeklyRequirements : 1,
+                              weeklyPeriods: firstExtra ? firstExtra.weeklyRequirements || 1 : 1,
                               labRequired: false,
                               preference: 5
                             }]);
@@ -1624,72 +1642,92 @@ export default function ConfigPage() {
                         </button>
                       </div>
 
-                      <div className="space-y-2.5 max-h-[180px] overflow-y-auto">
+                      <div className="space-y-3">
                         {cRequirements.map((row, index) => {
                           const subObj = subjects.find(s => s._id === row.subjectId);
                           if (subObj && subObj.type !== 'EXTRA') return null; // render in academic section instead
                           
+                          const filteredTeachers = getFilteredTeachersForSubject(row.subjectId);
+
                           return (
-                            <div key={index} className="flex gap-2 items-center bg-amber-50/20 p-2.5 rounded-xl border border-amber-250/30">
-                              {/* Subject Select */}
-                              <select
-                                required value={row.subjectId} onChange={(e) => {
-                                  const sObj = subjects.find(s => s._id === e.target.value);
-                                  updateRequirementRow(index, 'subjectId', e.target.value);
-                                  if (sObj) {
-                                    updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL');
-                                    updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements);
-                                  }
-                                }}
-                                className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 text-xs focus:outline-none bg-white"
-                              >
-                                <option value="">Select Activity</option>
-                                {subjects.filter(s => s.type === 'EXTRA').map(s => (
-                                  <option key={s._id} value={s._id}>{s.name} ({s.code})</option>
-                                ))}
-                              </select>
+                            <div key={index} className="bg-amber-50/30 dark:bg-amber-950/10 p-3 rounded-xl border border-amber-200/50 dark:border-amber-900/30 shadow-xs space-y-2.5">
+                              {/* Line 1: Activity Select & Teacher Select */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                  <select
+                                    required value={row.subjectId} onChange={(e) => {
+                                      const selectedSubId = e.target.value;
+                                      const sObj = subjects.find(s => s._id === selectedSubId);
+                                      updateRequirementRow(index, 'subjectId', selectedSubId);
+                                      if (sObj) {
+                                        updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL');
+                                        updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements || 1);
+                                        
+                                        const validTeachers = getFilteredTeachersForSubject(selectedSubId);
+                                        if (row.teacherId && !validTeachers.some(t => t._id === row.teacherId)) {
+                                          updateRequirementRow(index, 'teacherId', '');
+                                        }
+                                      }
+                                    }}
+                                    className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate"
+                                  >
+                                    <option value="">Select Activity</option>
+                                    {subjects.filter(s => s.type === 'EXTRA').map(s => (
+                                      <option key={s._id} value={s._id}>{s.name} ({s.code})</option>
+                                    ))}
+                                  </select>
+                                </div>
 
-                              {/* Teacher Select */}
-                              <select
-                                required value={row.teacherId} onChange={(e) => updateRequirementRow(index, 'teacherId', e.target.value)}
-                                className="flex-1 min-w-0 px-2 py-1.5 rounded border border-gray-200 text-xs focus:outline-none bg-white"
-                              >
-                                <option value="">Select Teacher</option>
-                                {teachers.map(t => (
-                                  <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>
-                                ))}
-                              </select>
-
-                              {/* Weekly Hours */}
-                              <div className="flex items-center gap-1">
-                                <input
-                                  type="number" required min={1} max={12} value={row.weeklyPeriods}
-                                  onChange={(e) => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value))}
-                                  className="w-11 px-1 py-1.5 rounded border border-gray-200 text-xs text-center focus:outline-none bg-white"
-                                />
-                                <span className="text-[10px] text-gray-400">hr</span>
+                                <div>
+                                  <select
+                                    required value={row.teacherId} onChange={(e) => updateRequirementRow(index, 'teacherId', e.target.value)}
+                                    className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate"
+                                  >
+                                    <option value="">Select Teacher</option>
+                                    {filteredTeachers.map(t => (
+                                      <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>
+                                    ))}
+                                  </select>
+                                </div>
                               </div>
 
-                              {/* Preference Dropdown */}
-                              <select
-                                value={row.preference || 5} onChange={(e) => updateRequirementRow(index, 'preference', parseInt(e.target.value))}
-                                className="w-20 px-1 py-1.5 rounded border border-gray-200 text-xs focus:outline-none bg-white"
-                              >
-                                <option value="1">1st Pref</option>
-                                <option value="2">2nd Pref</option>
-                                <option value="3">3rd Pref</option>
-                                <option value="4">4th Pref</option>
-                                <option value="5">5th Pref</option>
-                                <option value="6">6th Pref</option>
-                                <option value="7">7th Pref</option>
-                              </select>
+                              {/* Line 2: Weekly Hours, Preference, & Remove Button */}
+                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-amber-200/40 dark:border-zinc-700/60">
+                                <div className="flex items-center gap-2">
+                                  {/* Weekly Hours */}
+                                  <div className="flex items-center gap-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-1 rounded-lg">
+                                    <span className="text-[10px] text-slate-400 font-medium">Load:</span>
+                                    <input
+                                      type="number" required min={1} max={12} value={row.weeklyPeriods}
+                                      onChange={(e) => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value))}
+                                      className="w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent font-medium"
+                                    />
+                                    <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
+                                  </div>
 
-                              <button
-                                type="button" onClick={() => removeRequirementRow(index)}
-                                className="text-xs text-red-500 hover:text-red-700 px-1 py-1 font-semibold"
-                              >
-                                Remove
-                              </button>
+                                  {/* Preference Dropdown */}
+                                  <select
+                                    value={row.preference || 5} onChange={(e) => updateRequirementRow(index, 'preference', parseInt(e.target.value))}
+                                    className="w-24 pl-2 pr-6 py-1 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate"
+                                  >
+                                    <option value="1">1st Pref</option>
+                                    <option value="2">2nd Pref</option>
+                                    <option value="3">3rd Pref</option>
+                                    <option value="4">4th Pref</option>
+                                    <option value="5">5th Pref</option>
+                                    <option value="6">6th Pref</option>
+                                    <option value="7">7th Pref</option>
+                                  </select>
+                                </div>
+
+                                {/* Remove Button */}
+                                <button
+                                  type="button" onClick={() => removeRequirementRow(index)}
+                                  className="text-xs text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2.5 py-1 rounded-lg font-medium transition-all"
+                                >
+                                  Remove
+                                </button>
+                              </div>
                             </div>
                           );
                         })}
