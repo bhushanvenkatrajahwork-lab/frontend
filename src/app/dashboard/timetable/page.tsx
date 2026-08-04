@@ -472,7 +472,7 @@ export default function TimetablePage() {
                     }).filter((x: any) => x.sub);
 
                     return classSubjects.map(({ sub }: any) => (
-                      <div key={sub._id} className="flex justify-between items-center p-3 rounded-xl border border-gray-150 dark:border-zinc-850 hover:border-indigo-200 dark:hover:border-indigo-800 hover:shadow-sm transition-all group bg-gray-50/50 dark:bg-zinc-800/20">
+                      <div key={sub._id} className="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-zinc-700/60 text-xs">
                         <div className="min-w-0 pr-2">
                           <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">{sub.name}</p>
                           <p className="text-[10px] text-slate-400">{sub.code}</p>
