@@ -41,11 +41,6 @@ export default function TimetablePage() {
     try {
       const res = await api.get('/config/subjects');
       setSubjects(res.data);
-      const initialMap: { [id: string]: number } = {};
-      res.data.forEach((s: any) => {
-        initialMap[s._id] = s.weeklyRequirements || 4;
-      });
-      setSubjectPeriods(initialMap);
     } catch (err) {
       console.error('Error fetching subjects', err);
     }
@@ -55,9 +50,6 @@ export default function TimetablePage() {
     try {
       const res = await api.get('/config/classes');
       setClasses(res.data);
-      if (res.data.length > 0) {
-        setSelectedClassId(res.data[0]._id);
-      }
     } catch (err) {
       console.error('Error fetching classes', err);
     }
@@ -104,8 +96,20 @@ export default function TimetablePage() {
   useEffect(() => {
     if (selectedClassId) {
       fetchTimetableAndVersions(selectedClassId);
+      
+      const currentClass = classes.find(c => c._id === selectedClassId);
+      if (currentClass && currentClass.subjectRequirements) {
+        const map: { [id: string]: number } = {};
+        currentClass.subjectRequirements.forEach((req: any) => {
+           const sId = typeof req.subjectId === 'object' ? req.subjectId._id : req.subjectId;
+           map[sId] = req.weeklyPeriods;
+        });
+        setSubjectPeriods(map);
+      }
+    } else {
+      setSubjectPeriods({});
     }
-  }, [selectedClassId]);
+  }, [selectedClassId, classes]);
 
   // Trigger Generator
   const handleAutoGenerate = async (e: React.FormEvent) => {
@@ -114,14 +118,26 @@ export default function TimetablePage() {
     setErrorBanner('');
     setSuccessBanner('');
     try {
-      // Update any modified subject weekly period requirements
-      for (const sub of subjects) {
-        const updatedVal = subjectPeriods[sub._id];
-        if (updatedVal !== undefined && updatedVal !== sub.weeklyRequirements) {
+      // Update any modified subject weekly period requirements for the current class
+      if (selectedClassId) {
+        const currentClass = classes.find(c => c._id === selectedClassId);
+        if (currentClass && currentClass.subjectRequirements) {
+          const updatedReqs = currentClass.subjectRequirements.map((req: any) => {
+             const sId = typeof req.subjectId === 'object' ? req.subjectId._id : req.subjectId;
+             const tId = typeof req.teacherId === 'object' ? req.teacherId._id : req.teacherId;
+             return {
+               ...req,
+               subjectId: sId,
+               teacherId: tId,
+               weeklyPeriods: subjectPeriods[sId] !== undefined ? subjectPeriods[sId] : req.weeklyPeriods
+             };
+          });
           try {
-            await api.put(`/config/subjects/${sub._id}`, { weeklyRequirements: updatedVal });
+            await api.put(`/config/classes/${selectedClassId}`, { subjectRequirements: updatedReqs });
+            // Refresh classes to get updated data
+            fetchClasses();
           } catch (err) {
-            console.error('Error updating subject weekly periods', err);
+            console.error('Error updating class weekly periods', err);
           }
         }
       }
@@ -433,38 +449,49 @@ export default function TimetablePage() {
             </div>
 
             {/* SUBJECT WEEKLY PERIODS CONFIGURATION */}
-            <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-zinc-800">
-              <div className="flex justify-between items-center">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Subject Weekly Periods
-                </label>
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">Set before run</span>
+            <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 flex-1 flex flex-col min-h-0">
+              <div className="flex justify-between items-end mb-4 shrink-0">
+                <h3 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-wider">CLASS WEEKLY PERIODS</h3>
+                <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded-md">
+                  For selected class
+                </span>
               </div>
-
-              <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
-                {subjects.length === 0 ? (
-                  <p className="text-xs text-gray-400 italic">No subjects onboarded.</p>
+              <div className="space-y-3 overflow-y-auto flex-1 pr-1 custom-scrollbar">
+                {!selectedClassId ? (
+                   <p className="text-xs text-gray-500 text-center py-6">Select a class section from the dropdown on the right to edit its curriculum.</p>
                 ) : (
-                  subjects.map((sub) => (
-                    <div key={sub._id} className="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-zinc-700/60 text-xs">
-                      <div className="min-w-0 pr-2">
-                        <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">{sub.name}</p>
-                        <p className="text-[10px] text-slate-400">{sub.code}</p>
+                  (() => {
+                    const currentClass = classes.find(c => c._id === selectedClassId);
+                    if (!currentClass || !currentClass.subjectRequirements || currentClass.subjectRequirements.length === 0) {
+                      return <p className="text-xs text-gray-500 text-center py-6">No subjects assigned to this class.</p>;
+                    }
+                    const classSubjects = currentClass.subjectRequirements.map((req: any) => {
+                      const sId = typeof req.subjectId === 'object' ? req.subjectId._id : req.subjectId;
+                      const sub = typeof req.subjectId === 'object' && req.subjectId.name ? req.subjectId : subjects.find(s => s._id === sId);
+                      return { req, sub };
+                    }).filter((x: any) => x.sub);
+
+                    return classSubjects.map(({ sub }: any) => (
+                      <div key={sub._id} className="flex justify-between items-center p-3 rounded-xl border border-gray-150 dark:border-zinc-850 hover:border-indigo-200 dark:hover:border-indigo-800 hover:shadow-sm transition-all group bg-gray-50/50 dark:bg-zinc-800/20">
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">{sub.name}</p>
+                          <p className="text-[10px] text-slate-400">{sub.code}</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-1 rounded-lg">
+                          <input
+                            type="number" required min={1} max={12}
+                            value={subjectPeriods[sub._id] ?? 4}
+                            onChange={(e) => {
+                              const val = parseInt(e.target.value) || 1;
+                              setSubjectPeriods(prev => ({ ...prev, [sub._id]: val }));
+                            }}
+                            className="w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent font-bold text-indigo-600 dark:text-indigo-400"
+                          />
+                          <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-1 rounded-lg">
-                        <input
-                          type="number" required min={1} max={12}
-                          value={subjectPeriods[sub._id] ?? 4}
-                          onChange={(e) => {
-                            const val = parseInt(e.target.value) || 1;
-                            setSubjectPeriods(prev => ({ ...prev, [sub._id]: val }));
-                          }}
-                          className="w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent font-bold text-indigo-600 dark:text-indigo-400"
-                        />
-                        <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
-                      </div>
-                    </div>
-                  ))
+                    ));
+                  })()
                 )}
               </div>
             </div>
