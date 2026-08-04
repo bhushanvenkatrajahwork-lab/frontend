@@ -865,70 +865,70 @@ export default function ConfigPage() {
         size="md"
       >
         <div className="flex justify-end mb-4">
-          <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[11px] font-semibold">
-            <button type="button" onClick={() => setTeachersMode('single')} className={`px-3 py-1 rounded-md transition-all ${teachersMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}>Single</button>
-            <button type="button" onClick={() => setTeachersMode('bulk')} className={`px-3 py-1 rounded-md transition-all ${teachersMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}>Bulk CSV</button>
+          <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-xl text-[11px] font-semibold">
+            <button type="button" onClick={() => setTeachersMode('single')} className={`px-3 py-1 rounded-md transition-premium ${teachersMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500'}`}>Single</button>
+            <button type="button" onClick={() => setTeachersMode('bulk')} className={`px-3 py-1 rounded-md transition-premium ${teachersMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500'}`}>Bulk CSV</button>
           </div>
         </div>
         {teachersMode === 'single' ? (
           <form onSubmit={async (e) => { await handleAddTeacher(e); if (!editingTeacherId) setTeacherModalOpen(false); }} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Teacher Name</label>
-              <input type="text" required placeholder="Mrs. Jane Watson" value={tName} onChange={e => setTName(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Teacher Name</label>
+              <input type="text" required placeholder="Mrs. Jane Watson" value={tName} onChange={e => setTName(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Employee ID</label>
-                <input type="text" required placeholder="EMP1024" value={tEmpId} onChange={e => setTEmpId(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Employee ID</label>
+                <input type="text" required placeholder="EMP1024" value={tEmpId} onChange={e => setTEmpId(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Phone</label>
-                <input type="text" placeholder="+12345678" value={tPhone} onChange={e => setTPhone(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Phone</label>
+                <input type="text" placeholder="+12345678" value={tPhone} onChange={e => setTPhone(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Email</label>
-              <input type="email" required placeholder="jane@school.com" value={tEmail} onChange={e => setTEmail(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Email</label>
+              <input type="email" required placeholder="jane@school.com" value={tEmail} onChange={e => setTEmail(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Qualification</label>
-              <input type="text" placeholder="M.Sc. Mathematics, B.Ed." value={tQual} onChange={e => setTQual(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Qualification</label>
+              <input type="text" placeholder="M.Sc. Mathematics, B.Ed." value={tQual} onChange={e => setTQual(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
             </div>
             {!editingTeacherId && (
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Temp Portal Password</label>
-                <input type="text" placeholder="Password123" value={tPassword} onChange={e => setTPassword(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Temp Portal Password</label>
+                <input type="text" placeholder="Password123" value={tPassword} onChange={e => setTPassword(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
             )}
             <div className="flex gap-3 pt-2">
-              <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all">
+              <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm transition-premium">
                 {editingTeacherId ? 'Save Changes' : 'Register Teacher'}
               </button>
-              <button type="button" onClick={cancelEditTeacher} className="px-4 py-2.5 border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all">Cancel</button>
+              <button type="button" onClick={cancelEditTeacher} className="px-4 py-2.5 border border-slate-100 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-3xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">Cancel</button>
             </div>
           </form>
         ) : (
           <div className="space-y-5">
-            <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-xl text-xs space-y-2">
+            <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-3xl text-xs space-y-2">
               <p className="font-semibold text-indigo-900 dark:text-indigo-400 flex items-center gap-1.5"><Info className="h-4 w-4 shrink-0" /> CSV Template Instructions</p>
               <p className="text-gray-650 dark:text-gray-400">Upload a CSV file containing: <strong>Name, Employee ID, Email, Phone, Qualification, Password</strong> in the exact order.</p>
               <button type="button" onClick={() => downloadCSVTemplate('teachers')} className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold hover:underline"><Download className="h-3.5 w-3.5" /> Download Sample CSV</button>
             </div>
-            <div className="border-2 border-dashed border-gray-200 dark:border-zinc-800 hover:border-indigo-500 p-6 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-all relative">
+            <div className="border-2 border-dashed border-slate-100 dark:border-zinc-800 hover:border-indigo-500 p-6 rounded-3xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-premium relative">
               <input type="file" accept=".csv" onChange={e => handleCSVUpload(e, 'teachers')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
               <FileSpreadsheet className="h-8 w-8 text-gray-400" />
               <span className="text-sm font-semibold text-gray-600 dark:text-zinc-400">{teachersFile ? teachersFile.name : 'Click or drag CSV file here'}</span>
             </div>
             {teachersPreview.length > 0 && (
-              <div className="bg-gray-50 dark:bg-zinc-800/10 border border-gray-150 dark:border-zinc-850 p-3 rounded-xl max-h-[150px] overflow-y-auto">
+              <div className="bg-gray-50 dark:bg-zinc-800/10 border border-slate-50 dark:border-zinc-850 p-3 rounded-3xl max-h-[150px] overflow-y-auto">
                 <p className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">Parsed Preview ({teachersPreview.length} rows):</p>
-                <ul className="text-[11px] text-gray-500 divide-y divide-gray-100 dark:divide-zinc-850">
+                <ul className="text-[11px] text-slate-500 divide-y divide-gray-100 dark:divide-zinc-850">
                   {teachersPreview.slice(0, 5).map((row, idx) => <li key={idx} className="py-1">{row.name} ({row.employeeId}) - {row.email}</li>)}
                   {teachersPreview.length > 5 && <li className="py-1 text-gray-400 italic">and {teachersPreview.length - 5} more rows...</li>}
                 </ul>
               </div>
             )}
-            <button type="button" disabled={!teachersFile || loading} onClick={() => handleBulkSubmit('teachers')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+            <button type="button" disabled={!teachersFile || loading} onClick={() => handleBulkSubmit('teachers')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-3xl text-sm transition-premium flex items-center justify-center gap-2 disabled:opacity-50">
               {loading ? 'Uploading...' : `Upload ${teachersPreview.length || ''} Teachers`}
             </button>
           </div>
@@ -944,24 +944,24 @@ export default function ConfigPage() {
         size="md"
       >
         <div className="flex justify-end mb-4">
-          <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[11px] font-semibold">
-            <button type="button" onClick={() => setSubjectsMode('single')} className={`px-3 py-1 rounded-md transition-all ${subjectsMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}>Single</button>
-            <button type="button" onClick={() => setSubjectsMode('bulk')} className={`px-3 py-1 rounded-md transition-all ${subjectsMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}>Bulk CSV</button>
+          <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-xl text-[11px] font-semibold">
+            <button type="button" onClick={() => setSubjectsMode('single')} className={`px-3 py-1 rounded-md transition-premium ${subjectsMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500'}`}>Single</button>
+            <button type="button" onClick={() => setSubjectsMode('bulk')} className={`px-3 py-1 rounded-md transition-premium ${subjectsMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500'}`}>Bulk CSV</button>
           </div>
         </div>
         {subjectsMode === 'single' ? (
           <form onSubmit={async (e) => { await handleAddSubject(e); if (!editingSubjectId) setSubjectModalOpen(false); }} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Name</label>
-              <input type="text" required placeholder="Discrete Mathematics" value={sName} onChange={e => setSName(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Name</label>
+              <input type="text" required placeholder="Discrete Mathematics" value={sName} onChange={e => setSName(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Code</label>
-              <input type="text" required placeholder="MATH101" value={sCode} onChange={e => setSCode(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject Code</label>
+              <input type="text" required placeholder="MATH101" value={sCode} onChange={e => setSCode(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Instructional Type</label>
-              <select value={sType} onChange={e => setSType(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Instructional Type</label>
+              <select value={sType} onChange={e => setSType(e.target.value)} className="w-full px-3 py-2.5 rounded-3xl border border-slate-100 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="THEORY">Theory Lecture</option>
                 <option value="PRACTICAL">Lab Practical (Requires Lab)</option>
                 <option value="COMBINED">Combined</option>
@@ -969,34 +969,34 @@ export default function ConfigPage() {
               </select>
             </div>
             <div className="flex gap-3 pt-2">
-              <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all">
+              <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm transition-premium">
                 {editingSubjectId ? 'Save Changes' : 'Add Subject'}
               </button>
-              <button type="button" onClick={cancelEditSubject} className="px-4 py-2.5 border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all">Cancel</button>
+              <button type="button" onClick={cancelEditSubject} className="px-4 py-2.5 border border-slate-100 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-3xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">Cancel</button>
             </div>
           </form>
         ) : (
           <div className="space-y-5">
-            <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-xl text-xs space-y-2">
+            <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-3xl text-xs space-y-2">
               <p className="font-semibold text-indigo-900 dark:text-indigo-400 flex items-center gap-1.5"><Info className="h-4 w-4 shrink-0" /> CSV Template Instructions</p>
               <p className="text-gray-650 dark:text-gray-400">Upload a CSV containing: <strong>Subject Code, Subject Name, Department Name, Type</strong>.</p>
               <button type="button" onClick={() => downloadCSVTemplate('subjects')} className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold hover:underline"><Download className="h-3.5 w-3.5" /> Download Sample CSV</button>
             </div>
-            <div className="border-2 border-dashed border-gray-200 dark:border-zinc-800 hover:border-indigo-500 p-6 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-all relative">
+            <div className="border-2 border-dashed border-slate-100 dark:border-zinc-800 hover:border-indigo-500 p-6 rounded-3xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-premium relative">
               <input type="file" accept=".csv" onChange={e => handleCSVUpload(e, 'subjects')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
               <FileSpreadsheet className="h-8 w-8 text-gray-400" />
               <span className="text-sm font-semibold text-gray-600 dark:text-zinc-400">{subjectsFile ? subjectsFile.name : 'Click or drag CSV file here'}</span>
             </div>
             {subjectsPreview.length > 0 && (
-              <div className="bg-gray-50 dark:bg-zinc-800/10 border border-gray-150 dark:border-zinc-850 p-3 rounded-xl max-h-[150px] overflow-y-auto">
+              <div className="bg-gray-50 dark:bg-zinc-800/10 border border-slate-50 dark:border-zinc-850 p-3 rounded-3xl max-h-[150px] overflow-y-auto">
                 <p className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">Parsed Preview ({subjectsPreview.length} rows):</p>
-                <ul className="text-[11px] text-gray-500 divide-y divide-gray-100">
+                <ul className="text-[11px] text-slate-500 divide-y divide-gray-100">
                   {subjectsPreview.slice(0, 5).map((row, idx) => <li key={idx} className="py-1">{row.code} - {row.name} ({row.departmentName})</li>)}
                   {subjectsPreview.length > 5 && <li className="py-1 text-gray-400 italic">and {subjectsPreview.length - 5} more rows...</li>}
                 </ul>
               </div>
             )}
-            <button type="button" disabled={!subjectsFile || loading} onClick={() => handleBulkSubmit('subjects')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+            <button type="button" disabled={!subjectsFile || loading} onClick={() => handleBulkSubmit('subjects')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm transition-premium flex items-center justify-center gap-2 disabled:opacity-50">
               {loading ? 'Uploading...' : `Upload ${subjectsPreview.length || ''} Subjects`}
             </button>
           </div>
@@ -1013,17 +1013,17 @@ export default function ConfigPage() {
       >
         <form onSubmit={async (e) => { await handleAddRoom(e); if (!editingRoomId) setRoomModalOpen(false); }} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Classroom Name / Number</label>
-            <input type="text" required placeholder="Room 302" value={rNumber} onChange={e => setRNumber(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+            <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Classroom Name / Number</label>
+            <input type="text" required placeholder="Room 302" value={rNumber} onChange={e => setRNumber(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Desk Capacity</label>
-              <input type="number" required min={1} value={rCapacity} onChange={e => setRCapacity(parseInt(e.target.value) || 0)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Desk Capacity</label>
+              <input type="number" required min={1} value={rCapacity} onChange={e => setRCapacity(parseInt(e.target.value) || 0)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Classification</label>
-              <select value={rType} onChange={e => setRType(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Classification</label>
+              <select value={rType} onChange={e => setRType(e.target.value)} className="w-full px-3 py-2 rounded-3xl border border-slate-100 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="CLASSROOM">Classroom</option>
                 <option value="SMART_ROOM">Smart Room</option>
                 <option value="SEMINAR_HALL">Seminar Hall</option>
@@ -1032,8 +1032,8 @@ export default function ConfigPage() {
             </div>
           </div>
           <div className="flex gap-3 pt-2">
-            <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all">{editingRoomId ? 'Save Changes' : 'Add Classroom'}</button>
-            <button type="button" onClick={cancelEditRoom} className="px-4 py-2.5 border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all">Cancel</button>
+            <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm transition-premium">{editingRoomId ? 'Save Changes' : 'Add Classroom'}</button>
+            <button type="button" onClick={cancelEditRoom} className="px-4 py-2.5 border border-slate-100 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-3xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">Cancel</button>
           </div>
         </form>
       </FormModal>
@@ -1048,17 +1048,17 @@ export default function ConfigPage() {
       >
         <form onSubmit={async (e) => { await handleAddLab(e); if (!editingLabId) setLabModalOpen(false); }} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Name / Number</label>
-            <input type="text" required placeholder="Computer Lab A" value={lNumber} onChange={e => setLNumber(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+            <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Name / Number</label>
+            <input type="text" required placeholder="Computer Lab A" value={lNumber} onChange={e => setLNumber(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Capacity</label>
-              <input type="number" required min={1} value={lCapacity} onChange={e => setLCapacity(parseInt(e.target.value) || 0)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Capacity</label>
+              <input type="number" required min={1} value={lCapacity} onChange={e => setLCapacity(parseInt(e.target.value) || 0)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Type</label>
-              <select value={lType} onChange={e => setLType(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Lab Type</label>
+              <select value={lType} onChange={e => setLType(e.target.value)} className="w-full px-3 py-2 rounded-3xl border border-slate-100 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="COMPUTER">Computer Lab</option>
                 <option value="PHYSICS">Physics Lab</option>
                 <option value="CHEMISTRY">Chemistry Lab</option>
@@ -1067,8 +1067,8 @@ export default function ConfigPage() {
             </div>
           </div>
           <div className="flex gap-3 pt-2">
-            <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all">{editingLabId ? 'Save Changes' : 'Add Laboratory'}</button>
-            <button type="button" onClick={cancelEditLab} className="px-4 py-2.5 border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all">Cancel</button>
+            <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm transition-premium">{editingLabId ? 'Save Changes' : 'Add Laboratory'}</button>
+            <button type="button" onClick={cancelEditLab} className="px-4 py-2.5 border border-slate-100 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-3xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">Cancel</button>
           </div>
         </form>
       </FormModal>
@@ -1082,33 +1082,33 @@ export default function ConfigPage() {
         size="xl"
       >
         <div className="flex justify-end mb-4">
-          <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[11px] font-semibold">
-            <button type="button" onClick={() => setClassesMode('single')} className={`px-3 py-1 rounded-md transition-all ${classesMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}>Single</button>
-            <button type="button" onClick={() => setClassesMode('bulk')} className={`px-3 py-1 rounded-md transition-all ${classesMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-gray-500'}`}>Bulk CSV</button>
+          <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-xl text-[11px] font-semibold">
+            <button type="button" onClick={() => setClassesMode('single')} className={`px-3 py-1 rounded-md transition-premium ${classesMode === 'single' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500'}`}>Single</button>
+            <button type="button" onClick={() => setClassesMode('bulk')} className={`px-3 py-1 rounded-md transition-premium ${classesMode === 'bulk' ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500'}`}>Bulk CSV</button>
           </div>
         </div>
         {classesMode === 'single' ? (
           <form onSubmit={async (e) => { await handleAddClass(e); if (!editingClassId) setClassModalOpen(false); }} className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Name</label>
-                <input type="text" required placeholder="e.g. CSE-A, Year 2" value={cName} onChange={e => setCName(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Name</label>
+                <input type="text" required placeholder="e.g. CSE-A, Year 2" value={cName} onChange={e => setCName(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Student Strength</label>
-                <input type="number" required min={1} value={cStrength} onChange={e => setCStrength(parseInt(e.target.value) || 0)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Student Strength</label>
+                <input type="number" required min={1} value={cStrength} onChange={e => setCStrength(parseInt(e.target.value) || 0)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Teacher</label>
-              <select value={cTeacherId} onChange={e => setCTeacherId(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Class Teacher</label>
+              <select value={cTeacherId} onChange={e => setCTeacherId(e.target.value)} className="w-full px-3 py-2.5 rounded-3xl border border-slate-100 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="">Select Teacher (Optional)</option>
                 {teachers.map(t => <option key={t._id} value={t._id}>{(t.userId as any)?.name} ({t.employeeId})</option>)}
               </select>
             </div>
 
             {/* CURRICULUM LOAD REQUIREMENTS */}
-            <div className="space-y-6 pt-4 border-t border-gray-200 dark:border-zinc-800">
+            <div className="space-y-6 pt-4 border-t border-slate-100 dark:border-zinc-800">
               {/* SECTION 1: ACADEMIC SUBJECTS */}
               <div className="space-y-3">
                 {(() => {
@@ -1125,7 +1125,7 @@ export default function ConfigPage() {
                           {acadCount} {acadCount === 1 ? 'Subject' : 'Subjects'}
                         </span>
                       </div>
-                      <button type="button" onClick={() => setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false, preference: 5, isExtra: false }, ...cRequirements])} className="text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 dark:text-indigo-300 px-3 py-1.5 rounded-lg font-semibold transition-all border border-indigo-200/50 dark:border-indigo-800/50">
+                      <button type="button" onClick={() => setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false, preference: 5, isExtra: false }, ...cRequirements])} className="text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 dark:text-indigo-300 px-3 py-1.5 rounded-xl font-semibold transition-premium border border-indigo-200/50 dark:border-indigo-800/50">
                         + Add Academic Subject
                       </button>
                     </div>
@@ -1143,37 +1143,37 @@ export default function ConfigPage() {
                       const filteredTeachers = getFilteredTeachersForSubject(row.subjectId);
                       const style = CARD_COLOR_STYLES[(currentNum - 1) % CARD_COLOR_STYLES.length];
                       return (
-                        <div key={index} className={`${style.bg} ${style.border} p-3.5 rounded-xl shadow-xs space-y-3 transition-all hover:shadow-sm`}>
+                        <div key={index} className={`${style.bg} ${style.border} p-3.5 rounded-3xl shadow-xs space-y-3 transition-premium hover:shadow-sm`}>
                           <div className="flex justify-between items-center pb-2 border-b border-slate-200/60 dark:border-zinc-700/60">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className={`px-2.5 py-0.5 rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${style.badge}`}>Subject #{currentNum}</span>
                               {subObj && <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{subObj.name} <span className="font-normal text-slate-400">({subObj.code})</span></span>}
                             </div>
-                            <button type="button" onClick={() => removeRequirementRow(index)} className="text-xs text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2 py-0.5 rounded-md font-medium transition-all inline-flex items-center gap-1 shrink-0 ml-2"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
+                            <button type="button" onClick={() => removeRequirementRow(index)} className="text-xs text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2 py-0.5 rounded-md font-medium transition-premium inline-flex items-center gap-1 shrink-0 ml-2"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Select Subject</label>
-                              <select required value={row.subjectId} onChange={e => { const id = e.target.value; const sObj = subjects.find(s => s._id === id); updateRequirementRow(index, 'subjectId', id); if (sObj) { updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL'); updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements || 4); const vt = getFilteredTeachersForSubject(id); if (row.teacherId && !vt.some(t => t._id === row.teacherId)) updateRequirementRow(index, 'teacherId', ''); } }} className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
+                              <select required value={row.subjectId} onChange={e => { const id = e.target.value; const sObj = subjects.find(s => s._id === id); updateRequirementRow(index, 'subjectId', id); if (sObj) { updateRequirementRow(index, 'labRequired', sObj.type === 'PRACTICAL'); updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements || 4); const vt = getFilteredTeachersForSubject(id); if (row.teacherId && !vt.some(t => t._id === row.teacherId)) updateRequirementRow(index, 'teacherId', ''); } }} className="w-full pl-2.5 pr-7 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
                                 <option value="">Select Subject</option>
                                 {subjects.filter(s => s.type !== 'EXTRA').map(s => <option key={s._id} value={s._id}>{s.name} ({s.code})</option>)}
                               </select>
                             </div>
                             <div>
                               <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Assigned Teacher</label>
-                              <select required value={row.teacherId} onChange={e => updateRequirementRow(index, 'teacherId', e.target.value)} className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
+                              <select required value={row.teacherId} onChange={e => updateRequirementRow(index, 'teacherId', e.target.value)} className="w-full pl-2.5 pr-7 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
                                 <option value="">Select Teacher</option>
                                 {filteredTeachers.map(t => <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>)}
                               </select>
                             </div>
                           </div>
                           <div className="flex items-center justify-between pt-2 border-t border-slate-200/50 dark:border-zinc-700/50">
-                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-lg shadow-xs">
+                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-xl shadow-xs">
                               <span className="text-[10px] text-slate-400 font-semibold">Load:</span>
                               <input type="number" required min={1} max={12} value={row.weeklyPeriods} onChange={e => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value) || 1)} className={`w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent ${style.loadText}`} />
                               <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
                             </div>
-                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-lg shadow-xs">
+                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-xl shadow-xs">
                               <span className="text-[10px] text-slate-400 font-semibold">Pref:</span>
                               <select value={row.preference || 5} onChange={e => updateRequirementRow(index, 'preference', parseInt(e.target.value) || 5)} className="pl-1 pr-4 py-0 rounded border-0 text-xs focus:outline-none bg-transparent text-slate-800 dark:text-white font-semibold">
                                 {[1,2,3,4,5,6,7].map(n => <option key={n} value={n}>{n}{['st','nd','rd','th','th','th','th'][n-1]} Pref</option>)}
@@ -1199,7 +1199,7 @@ export default function ConfigPage() {
                           {extraCount} {extraCount === 1 ? 'Activity' : 'Activities'}
                         </span>
                       </div>
-                      <button type="button" onClick={() => setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 1, labRequired: false, preference: 5, isExtra: true }, ...cRequirements])} className="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:hover:bg-amber-900/50 dark:text-amber-300 px-3 py-1.5 rounded-lg font-semibold transition-all border border-amber-200/50 dark:border-amber-800/50">
+                      <button type="button" onClick={() => setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 1, labRequired: false, preference: 5, isExtra: true }, ...cRequirements])} className="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:hover:bg-amber-900/50 dark:text-amber-300 px-3 py-1.5 rounded-xl font-semibold transition-premium border border-amber-200/50 dark:border-amber-800/50">
                         + Add Extra Period
                       </button>
                     </div>
@@ -1217,37 +1217,37 @@ export default function ConfigPage() {
                       const filteredTeachers = getFilteredTeachersForSubject(row.subjectId);
                       const style = CARD_COLOR_STYLES[(currentNum + 2) % CARD_COLOR_STYLES.length];
                       return (
-                        <div key={index} className={`${style.bg} ${style.border} p-3.5 rounded-xl shadow-xs space-y-3 transition-all hover:shadow-sm`}>
+                        <div key={index} className={`${style.bg} ${style.border} p-3.5 rounded-3xl shadow-xs space-y-3 transition-premium hover:shadow-sm`}>
                           <div className="flex justify-between items-center pb-2 border-b border-slate-200/60 dark:border-zinc-700/60">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className={`px-2.5 py-0.5 rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${style.badge}`}>Activity #{currentNum}</span>
                               {subObj && <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{subObj.name} <span className="font-normal text-slate-400">({subObj.code})</span></span>}
                             </div>
-                            <button type="button" onClick={() => removeRequirementRow(index)} className="text-xs text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2 py-0.5 rounded-md font-medium transition-all inline-flex items-center gap-1 shrink-0 ml-2"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
+                            <button type="button" onClick={() => removeRequirementRow(index)} className="text-xs text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2 py-0.5 rounded-md font-medium transition-premium inline-flex items-center gap-1 shrink-0 ml-2"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Select Activity</label>
-                              <select required value={row.subjectId} onChange={e => { const id = e.target.value; const sObj = subjects.find(s => s._id === id); updateRequirementRow(index, 'subjectId', id); if (sObj) { updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements || 1); const vt = getFilteredTeachersForSubject(id); if (row.teacherId && !vt.some(t => t._id === row.teacherId)) updateRequirementRow(index, 'teacherId', ''); } }} className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
+                              <select required value={row.subjectId} onChange={e => { const id = e.target.value; const sObj = subjects.find(s => s._id === id); updateRequirementRow(index, 'subjectId', id); if (sObj) { updateRequirementRow(index, 'weeklyPeriods', sObj.weeklyRequirements || 1); const vt = getFilteredTeachersForSubject(id); if (row.teacherId && !vt.some(t => t._id === row.teacherId)) updateRequirementRow(index, 'teacherId', ''); } }} className="w-full pl-2.5 pr-7 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
                                 <option value="">Select Activity</option>
                                 {subjects.filter(s => s.type === 'EXTRA').map(s => <option key={s._id} value={s._id}>{s.name} ({s.code})</option>)}
                               </select>
                             </div>
                             <div>
                               <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Assigned Teacher</label>
-                              <select required value={row.teacherId} onChange={e => updateRequirementRow(index, 'teacherId', e.target.value)} className="w-full pl-2.5 pr-7 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
+                              <select required value={row.teacherId} onChange={e => updateRequirementRow(index, 'teacherId', e.target.value)} className="w-full pl-2.5 pr-7 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-zinc-800 text-slate-800 dark:text-white truncate font-semibold shadow-xs">
                                 <option value="">Select Teacher</option>
                                 {filteredTeachers.map(t => <option key={t._id} value={t._id}>{(t.userId as any)?.name}</option>)}
                               </select>
                             </div>
                           </div>
                           <div className="flex items-center justify-between pt-2 border-t border-slate-200/50 dark:border-zinc-700/50">
-                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-lg shadow-xs">
+                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-xl shadow-xs">
                               <span className="text-[10px] text-slate-400 font-semibold">Load:</span>
                               <input type="number" required min={1} max={12} value={row.weeklyPeriods} onChange={e => updateRequirementRow(index, 'weeklyPeriods', parseInt(e.target.value) || 1)} className={`w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent ${style.loadText}`} />
                               <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
                             </div>
-                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-lg shadow-xs">
+                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-xl shadow-xs">
                               <span className="text-[10px] text-slate-400 font-semibold">Pref:</span>
                               <select value={row.preference || 5} onChange={e => updateRequirementRow(index, 'preference', parseInt(e.target.value) || 5)} className="pl-1 pr-4 py-0 rounded border-0 text-xs focus:outline-none bg-transparent text-slate-800 dark:text-white font-semibold">
                                 {[1,2,3,4,5,6,7].map(n => <option key={n} value={n}>{n}{['st','nd','rd','th','th','th','th'][n-1]} Pref</option>)}
@@ -1263,32 +1263,32 @@ export default function ConfigPage() {
             </div>
 
             <div className="flex gap-3 pt-2">
-              <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all">{editingClassId ? 'Save Changes' : 'Create Class & Save Curriculum'}</button>
-              <button type="button" onClick={cancelEditClass} className="px-4 py-2.5 border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all">Cancel</button>
+              <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm transition-premium">{editingClassId ? 'Save Changes' : 'Create Class & Save Curriculum'}</button>
+              <button type="button" onClick={cancelEditClass} className="px-4 py-2.5 border border-slate-100 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 rounded-3xl text-sm font-semibold hover:bg-gray-50 dark:hover:bg-zinc-800 transition-premium">Cancel</button>
             </div>
           </form>
         ) : (
           <div className="space-y-5">
-            <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-xl text-xs space-y-2">
+            <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-3xl text-xs space-y-2">
               <p className="font-semibold text-indigo-900 dark:text-indigo-400 flex items-center gap-1.5"><Info className="h-4 w-4 shrink-0" /> CSV Template Instructions</p>
               <p className="text-gray-650 dark:text-gray-400">Upload a CSV containing: <strong>Class Name, Strength, Class Teacher ID, Subject Code, Teacher ID, Weekly Periods</strong>.</p>
               <button type="button" onClick={() => downloadCSVTemplate('classes')} className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-bold hover:underline"><Download className="h-3.5 w-3.5" /> Download Sample CSV</button>
             </div>
-            <div className="border-2 border-dashed border-gray-200 dark:border-zinc-800 hover:border-indigo-500 p-6 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-all relative">
+            <div className="border-2 border-dashed border-slate-100 dark:border-zinc-800 hover:border-indigo-500 p-6 rounded-3xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-premium relative">
               <input type="file" accept=".csv" onChange={e => handleCSVUpload(e, 'classes')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
               <FileSpreadsheet className="h-8 w-8 text-gray-400" />
               <span className="text-sm font-semibold text-gray-600 dark:text-zinc-400">{classesFile ? classesFile.name : 'Click or drag CSV file here'}</span>
             </div>
             {classesPreview.length > 0 && (
-              <div className="bg-gray-50 dark:bg-zinc-800/10 border border-gray-150 dark:border-zinc-850 p-3 rounded-xl max-h-[150px] overflow-y-auto">
+              <div className="bg-gray-50 dark:bg-zinc-800/10 border border-slate-50 dark:border-zinc-850 p-3 rounded-3xl max-h-[150px] overflow-y-auto">
                 <p className="text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">Parsed Preview ({classesPreview.length} classes):</p>
-                <ul className="text-[11px] text-gray-500 divide-y divide-gray-100">
+                <ul className="text-[11px] text-slate-500 divide-y divide-gray-100">
                   {classesPreview.slice(0, 3).map((cls, idx) => <li key={idx} className="py-1"><strong>{cls.grade}</strong> (Strength: {cls.strength})</li>)}
                   {classesPreview.length > 3 && <li className="py-1 text-gray-400 italic">and {classesPreview.length - 3} more classes...</li>}
                 </ul>
               </div>
             )}
-            <button type="button" disabled={!classesFile || loading} onClick={() => handleBulkSubmit('classes')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+            <button type="button" disabled={!classesFile || loading} onClick={() => handleBulkSubmit('classes')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm transition-premium flex items-center justify-center gap-2 disabled:opacity-50">
               {loading ? 'Uploading...' : `Upload ${classesPreview.length || ''} Classes`}
             </button>
           </div>
@@ -1302,7 +1302,7 @@ export default function ConfigPage() {
       </div>
 
       {/* â”€â”€ TABS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div className="flex bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-1.5 rounded-xl shadow-sm overflow-x-auto max-w-full">
+      <div className="flex bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 p-1.5 rounded-3xl shadow-sm overflow-x-auto max-w-full">
         {[
           { id: 'teachers', name: 'Teachers', icon: Users },
           { id: 'curriculum', name: 'Subjects', icon: BookOpen },
@@ -1313,7 +1313,7 @@ export default function ConfigPage() {
           const Icon = tab.icon;
           return (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-lg shrink-0 transition-all ${activeTab === tab.id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-800'}`}
+              className={`flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl shrink-0 transition-premium ${activeTab === tab.id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20 hover-lift shadow-indigo-600/20' : 'text-slate-500 hover:text-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-800'}`}
             >
               <Icon className="h-4 w-4" />{tab.name}
             </button>
@@ -1323,17 +1323,17 @@ export default function ConfigPage() {
 
       {/* â”€â”€ TAB: TEACHERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {activeTab === 'teachers' && (
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <div className="flex justify-between items-center mb-5">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><Users className="h-5 w-5 text-indigo-600" /> Active Teachers <span className="text-sm font-normal text-gray-400">({teachers.length})</span></h2>
-            <button onClick={() => { cancelEditTeacher(); setTeachersMode('single'); setTeacherModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition-all">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><Users className="h-5 w-5 text-indigo-600" /> Active Teachers <span className="text-sm font-normal text-gray-400">({teachers.length})</span></h2>
+            <button onClick={() => { cancelEditTeacher(); setTeachersMode('single'); setTeacherModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-3xl shadow-sm transition-premium">
               <Plus className="h-3.5 w-3.5" /> Add Teacher
             </button>
           </div>
           <div className="overflow-y-auto max-h-[600px]">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
+                <tr className="border-b border-slate-100 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
                   <th className="pb-2">Name</th><th className="pb-2">Employee ID</th><th className="pb-2">Qualification</th><th className="pb-2 text-center">Status</th><th className="pb-2 text-right">Action</th>
                 </tr>
               </thead>
@@ -1342,9 +1342,9 @@ export default function ConfigPage() {
                   <tr><td colSpan={5} className="py-10 text-center text-gray-400 text-sm">No teachers onboarded yet. Click "+ Add Teacher" to get started.</td></tr>
                 ) : teachers.map(t => (
                   <tr key={t._id}>
-                    <td className="py-3 font-semibold text-gray-900 dark:text-white">{(t.userId as any)?.name}</td>
-                    <td className="py-3 text-gray-500">{t.employeeId}</td>
-                    <td className="py-3 text-gray-500">{t.qualification || 'N/A'}</td>
+                    <td className="py-3 font-semibold text-slate-900 dark:text-white">{(t.userId as any)?.name}</td>
+                    <td className="py-3 text-slate-500">{t.employeeId}</td>
+                    <td className="py-3 text-slate-500">{t.qualification || 'N/A'}</td>
                     <td className="py-3 text-center"><span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-green-50 text-green-700 dark:bg-green-950/20">{(t.userId as any)?.status}</span></td>
                     <td className="py-3 text-right">
                       <div className="inline-flex items-center gap-2">
@@ -1362,17 +1362,17 @@ export default function ConfigPage() {
 
       {/* â”€â”€ TAB: SUBJECTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {activeTab === 'curriculum' && (
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <div className="flex justify-between items-center mb-5">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><BookOpen className="h-5 w-5 text-indigo-600" /> Onboarded Subjects <span className="text-sm font-normal text-gray-400">({subjects.length})</span></h2>
-            <button onClick={() => { cancelEditSubject(); setSubjectsMode('single'); setSubjectModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition-all">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><BookOpen className="h-5 w-5 text-indigo-600" /> Onboarded Subjects <span className="text-sm font-normal text-gray-400">({subjects.length})</span></h2>
+            <button onClick={() => { cancelEditSubject(); setSubjectsMode('single'); setSubjectModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-3xl shadow-sm transition-premium">
               <Plus className="h-3.5 w-3.5" /> Add Subject
             </button>
           </div>
           <div className="overflow-y-auto max-h-[600px]">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
+                <tr className="border-b border-slate-100 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
                   <th className="pb-2">Code</th><th className="pb-2">Name</th><th className="pb-2">Type</th><th className="pb-2 text-right">Action</th>
                 </tr>
               </thead>
@@ -1381,7 +1381,7 @@ export default function ConfigPage() {
                   <tr><td colSpan={4} className="py-10 text-center text-gray-400 text-sm">No subjects added yet. Click "+ Add Subject" to get started.</td></tr>
                 ) : subjects.map(sub => (
                   <tr key={sub._id}>
-                    <td className="py-3 font-semibold text-gray-900 dark:text-white">{sub.code}</td>
+                    <td className="py-3 font-semibold text-slate-900 dark:text-white">{sub.code}</td>
                     <td className="py-3 text-gray-600 dark:text-gray-300">
                       {sub.name}{' '}
                       {sub.type === 'PRACTICAL' && <span className="bg-purple-50 text-purple-600 dark:bg-purple-950/20 text-[9px] uppercase px-1.5 py-0.5 rounded font-bold">Lab</span>}
@@ -1406,22 +1406,22 @@ export default function ConfigPage() {
       {activeTab === 'rooms' && (
         <div className="space-y-6">
           {/* Classrooms */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
             <div className="flex justify-between items-center mb-5">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><School className="h-5 w-5 text-indigo-600" /> Classrooms <span className="text-sm font-normal text-gray-400">({rooms.length})</span></h2>
-              <button onClick={() => { cancelEditRoom(); setRoomModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition-all">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><School className="h-5 w-5 text-indigo-600" /> Classrooms <span className="text-sm font-normal text-gray-400">({rooms.length})</span></h2>
+              <button onClick={() => { cancelEditRoom(); setRoomModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-3xl shadow-sm transition-premium">
                 <Plus className="h-3.5 w-3.5" /> Add Classroom
               </button>
             </div>
             <table className="w-full text-left text-sm">
-              <thead><tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase"><th className="pb-2">Number</th><th className="pb-2">Classification</th><th className="pb-2 text-center">Capacity</th><th className="pb-2 text-right">Action</th></tr></thead>
+              <thead><tr className="border-b border-slate-100 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase"><th className="pb-2">Number</th><th className="pb-2">Classification</th><th className="pb-2 text-center">Capacity</th><th className="pb-2 text-right">Action</th></tr></thead>
               <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
                 {rooms.length === 0 ? <tr><td colSpan={4} className="py-10 text-center text-gray-400 text-sm">No classrooms added yet.</td></tr>
                 : rooms.map(r => (
                   <tr key={r._id}>
-                    <td className="py-2.5 font-semibold text-gray-900 dark:text-white">{r.roomNumber}</td>
-                    <td className="py-2.5 text-gray-500">{r.roomType}</td>
-                    <td className="py-2.5 text-center text-gray-500">{r.capacity}</td>
+                    <td className="py-2.5 font-semibold text-slate-900 dark:text-white">{r.roomNumber}</td>
+                    <td className="py-2.5 text-slate-500">{r.roomType}</td>
+                    <td className="py-2.5 text-center text-slate-500">{r.capacity}</td>
                     <td className="py-2.5 text-right">
                       <div className="inline-flex items-center gap-2">
                         <button onClick={() => startEditRoom(r)} className="text-indigo-600 hover:text-indigo-800 font-semibold inline-flex items-center gap-1 text-xs"><Edit className="h-3.5 w-3.5" /> Edit</button>
@@ -1435,27 +1435,27 @@ export default function ConfigPage() {
           </div>
 
           {/* Laboratories */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
             <div className="flex justify-between items-center mb-5">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><Layers className="h-5 w-5 text-purple-600" /> Laboratories <span className="text-sm font-normal text-gray-400">({labs.length})</span></h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><Layers className="h-5 w-5 text-purple-600" /> Laboratories <span className="text-sm font-normal text-gray-400">({labs.length})</span></h2>
               <div className="flex gap-2">
-                <button onClick={() => { setSubjectsMode('bulk'); setSubjectModalOpen(true); }} className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-600 dark:text-gray-300 text-xs font-semibold px-3 py-2 rounded-xl transition-all">
+                <button onClick={() => { setSubjectsMode('bulk'); setSubjectModalOpen(true); }} className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-600 dark:text-gray-300 text-xs font-semibold px-3 py-2 rounded-3xl transition-premium">
                   <Upload className="h-3.5 w-3.5" /> Bulk CSV
                 </button>
-                <button onClick={() => { cancelEditLab(); setLabModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition-all">
+                <button onClick={() => { cancelEditLab(); setLabModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-3xl shadow-sm transition-premium">
                   <Plus className="h-3.5 w-3.5" /> Add Laboratory
                 </button>
               </div>
             </div>
             <table className="w-full text-left text-sm">
-              <thead><tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase"><th className="pb-2">Number</th><th className="pb-2">Lab Category</th><th className="pb-2 text-center">Capacity</th><th className="pb-2 text-right">Action</th></tr></thead>
+              <thead><tr className="border-b border-slate-100 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase"><th className="pb-2">Number</th><th className="pb-2">Lab Category</th><th className="pb-2 text-center">Capacity</th><th className="pb-2 text-right">Action</th></tr></thead>
               <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
                 {labs.length === 0 ? <tr><td colSpan={4} className="py-10 text-center text-gray-400 text-sm">No laboratories added yet.</td></tr>
                 : labs.map(l => (
                   <tr key={l._id}>
-                    <td className="py-2.5 font-semibold text-gray-900 dark:text-white">{l.roomNumber}</td>
-                    <td className="py-2.5 text-gray-500">{l.roomType} Lab</td>
-                    <td className="py-2.5 text-center text-gray-500">{l.capacity}</td>
+                    <td className="py-2.5 font-semibold text-slate-900 dark:text-white">{l.roomNumber}</td>
+                    <td className="py-2.5 text-slate-500">{l.roomType} Lab</td>
+                    <td className="py-2.5 text-center text-slate-500">{l.capacity}</td>
                     <td className="py-2.5 text-right">
                       <div className="inline-flex items-center gap-2">
                         <button onClick={() => startEditLab(l)} className="text-indigo-600 hover:text-indigo-800 font-semibold inline-flex items-center gap-1 text-xs"><Edit className="h-3.5 w-3.5" /> Edit</button>
@@ -1472,10 +1472,10 @@ export default function ConfigPage() {
 
       {/* â”€â”€ TAB: CLASSES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {activeTab === 'classes' && (
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <div className="flex justify-between items-center mb-5">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><Layers className="h-5 w-5 text-indigo-600" /> Classes <span className="text-sm font-normal text-gray-400">({classes.length})</span></h2>
-            <button onClick={() => { cancelEditClass(); setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false, preference: 5, isExtra: false }]); setClassesMode('single'); setClassModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition-all">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><Layers className="h-5 w-5 text-indigo-600" /> Classes <span className="text-sm font-normal text-gray-400">({classes.length})</span></h2>
+            <button onClick={() => { cancelEditClass(); setCRequirements([{ subjectId: '', teacherId: '', weeklyPeriods: 4, labRequired: false, preference: 5, isExtra: false }]); setClassesMode('single'); setClassModalOpen(true); }} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-3xl shadow-sm transition-premium">
               <Plus className="h-3.5 w-3.5" /> Add Class
             </button>
           </div>
@@ -1483,11 +1483,11 @@ export default function ConfigPage() {
             {classes.length === 0 ? (
               <p className="py-10 text-center text-gray-400 text-sm">No classes created yet. Click "+ Add Class" to get started.</p>
             ) : classes.map(cls => (
-              <div key={cls._id} className="border border-gray-150 dark:border-zinc-800 p-4 rounded-2xl space-y-3">
+              <div key={cls._id} className="border border-slate-50 dark:border-zinc-800 p-4 rounded-3xl space-y-3">
                 <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-850 pb-2">
                   <div>
-                    <span className="font-bold text-base text-gray-900 dark:text-white">{cls.grade}</span>
-                    <span className="text-xs text-gray-500 ml-3">Teacher: {cls.classTeacherId ? (cls.classTeacherId.userId as any)?.name : 'None Assigned'}</span>
+                    <span className="font-bold text-base text-slate-900 dark:text-white">{cls.grade}</span>
+                    <span className="text-xs text-slate-500 ml-3">Teacher: {cls.classTeacherId ? (cls.classTeacherId.userId as any)?.name : 'None Assigned'}</span>
                   </div>
                   <div className="inline-flex items-center gap-2">
                     <button onClick={() => startEditClass(cls)} className="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 font-semibold inline-flex items-center gap-1 text-xs"><Edit className="h-3.5 w-3.5" /> Edit</button>
@@ -1498,7 +1498,7 @@ export default function ConfigPage() {
                   <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Subject Curriculum:</h4>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
                     {cls.subjectRequirements.map((req: any, idx: number) => (
-                      <div key={idx} className="bg-gray-50 dark:bg-zinc-800/10 p-2 rounded-xl flex justify-between">
+                      <div key={idx} className="bg-gray-50 dark:bg-zinc-800/10 p-2 rounded-3xl flex justify-between">
                         <span className="font-medium text-gray-700 dark:text-zinc-300">{req.subjectId?.name}</span>
                         <span className="font-bold text-indigo-600 dark:text-indigo-400">{req.weeklyPeriods} P/W</span>
                       </div>
@@ -1515,33 +1515,33 @@ export default function ConfigPage() {
       {activeTab === 'schedule' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Left: Time & Period Settings */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-6">
             <div className="border-b border-gray-100 dark:border-zinc-800 pb-3">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit"><Clock className="h-5 w-5 text-indigo-600" /> School Timing</h2>
-              <p className="text-xs text-gray-500 mt-1">Set school hours and period configuration</p>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2 font-outfit"><Clock className="h-5 w-5 text-indigo-600" /> School Timing</h2>
+              <p className="text-xs text-slate-500 mt-1">Set school hours and period configuration</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">School Start Time</label>
-                <input type="time" value={scheduleStartTime} onChange={e => setScheduleStartTime(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">School Start Time</label>
+                <input type="time" value={scheduleStartTime} onChange={e => setScheduleStartTime(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">School End Time</label>
-                <input type="time" value={scheduleEndTime} onChange={e => setScheduleEndTime(e.target.value)} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">School End Time</label>
+                <input type="time" value={scheduleEndTime} onChange={e => setScheduleEndTime(e.target.value)} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Period Duration (mins)</label>
-                <input type="number" min={20} max={90} value={periodDuration} onChange={e => setPeriodDuration(Number(e.target.value))} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Period Duration (mins)</label>
+                <input type="number" min={20} max={90} value={periodDuration} onChange={e => setPeriodDuration(Number(e.target.value))} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Periods Per Day</label>
-                <input type="number" min={1} max={12} value={periodsPerDay} onChange={e => setPeriodsPerDay(Number(e.target.value))} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <label className="block text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Periods Per Day</label>
+                <input type="number" min={1} max={12} value={periodsPerDay} onChange={e => setPeriodsPerDay(Number(e.target.value))} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
               </div>
             </div>
             <div>
-              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Daily Timeline Preview</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-3">Daily Timeline Preview</p>
               <div className="space-y-1.5">
                 {(() => {
                   const items: React.ReactNode[] = [];
@@ -1549,10 +1549,10 @@ export default function ConfigPage() {
                   const addMins = (time: string, mins: number) => { const [h, m] = time.split(':').map(Number); const total = h * 60 + m + mins; return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; };
                   for (let i = 1; i <= periodsPerDay; i++) {
                     const end = addMins(currentTime, periodDuration);
-                    items.push(<div key={`p${i}`} className="flex items-center gap-3"><span className="text-[10px] text-gray-400 w-20 shrink-0">{currentTime} â€“ {end}</span><div className="flex-1 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/40 px-3 py-1 rounded-lg text-xs font-semibold text-indigo-700 dark:text-indigo-400">Period {i}</div></div>);
+                    items.push(<div key={`p${i}`} className="flex items-center gap-3"><span className="text-[10px] text-gray-400 w-20 shrink-0">{currentTime} â€“ {end}</span><div className="flex-1 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/40 px-3 py-1 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-400">Period {i}</div></div>);
                     currentTime = end;
                     const brk = scheduleBreaks.find(b => b.afterPeriod === i);
-                    if (brk) { const brkEnd = addMins(currentTime, brk.duration); items.push(<div key={`brk${i}`} className="flex items-center gap-3"><span className="text-[10px] text-gray-400 w-20 shrink-0">{currentTime} â€“ {brkEnd}</span><div className="flex-1 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 px-3 py-1 rounded-lg text-xs font-semibold text-amber-700 dark:text-amber-400">{brk.name} ({brk.duration} min)</div></div>); currentTime = brkEnd; }
+                    if (brk) { const brkEnd = addMins(currentTime, brk.duration); items.push(<div key={`brk${i}`} className="flex items-center gap-3"><span className="text-[10px] text-gray-400 w-20 shrink-0">{currentTime} â€“ {brkEnd}</span><div className="flex-1 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 px-3 py-1 rounded-xl text-xs font-semibold text-amber-700 dark:text-amber-400">{brk.name} ({brk.duration} min)</div></div>); currentTime = brkEnd; }
                   }
                   return items;
                 })()}
@@ -1561,36 +1561,36 @@ export default function ConfigPage() {
           </div>
 
           {/* Right: Breaks & Lunch Config */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-6">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-6">
             <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-3">
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 font-outfit"><Sliders className="h-5 w-5 text-indigo-600" /> Breaks & Intervals</h2>
-                <p className="text-xs text-gray-500 mt-1">Define break/lunch slots and when they occur</p>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2 font-outfit"><Sliders className="h-5 w-5 text-indigo-600" /> Breaks & Intervals</h2>
+                <p className="text-xs text-slate-500 mt-1">Define break/lunch slots and when they occur</p>
               </div>
-              <button type="button" onClick={() => setScheduleBreaks(prev => [...prev, { name: 'New Break', afterPeriod: 1, duration: 15 }])} className="text-xs bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-lg font-semibold transition-all">+ Add Break</button>
+              <button type="button" onClick={() => setScheduleBreaks(prev => [...prev, { name: 'New Break', afterPeriod: 1, duration: 15 }])} className="text-xs bg-indigo-50 dark:bg-zinc-800 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-xl font-semibold transition-premium">+ Add Break</button>
             </div>
             {scheduleBreaks.length === 0 ? (
               <p className="text-gray-400 text-sm text-center py-8">No breaks configured. Click "+ Add Break" to add one.</p>
             ) : (
               <div className="space-y-4">
                 {scheduleBreaks.map((brk, idx) => (
-                  <div key={idx} className="bg-gray-50 dark:bg-zinc-800/20 p-4 rounded-xl border border-gray-200/50 dark:border-zinc-800/50 space-y-3">
+                  <div key={idx} className="bg-gray-50 dark:bg-zinc-800/20 p-4 rounded-3xl border border-slate-100/50 dark:border-zinc-800/50 space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Break {idx + 1}</span>
                       <button type="button" onClick={() => setScheduleBreaks(prev => prev.filter((_, i) => i !== idx))} className="text-red-400 hover:text-red-600 text-xs font-semibold">Remove</button>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       <div className="col-span-3">
-                        <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Break Name</label>
-                        <input type="text" value={brk.name} onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, name: e.target.value } : b))} placeholder="e.g. Short Break, Lunch" className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                        <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Break Name</label>
+                        <input type="text" value={brk.name} onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, name: e.target.value } : b))} placeholder="e.g. Short Break, Lunch" className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">After Period #</label>
-                        <input type="number" min={1} max={periodsPerDay - 1} value={brk.afterPeriod} onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, afterPeriod: Number(e.target.value) } : b))} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                        <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">After Period #</label>
+                        <input type="number" min={1} max={periodsPerDay - 1} value={brk.afterPeriod} onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, afterPeriod: Number(e.target.value) } : b))} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
                       </div>
                       <div className="col-span-2">
-                        <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Duration (minutes)</label>
-                        <input type="number" min={5} max={120} value={brk.duration} onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, duration: Number(e.target.value) } : b))} className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                        <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Duration (minutes)</label>
+                        <input type="number" min={5} max={120} value={brk.duration} onChange={e => setScheduleBreaks(prev => prev.map((b, i) => i === idx ? { ...b, duration: Number(e.target.value) } : b))} className="w-full px-3 py-2 border border-slate-100 dark:border-zinc-700 bg-transparent text-sm rounded-3xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
                       </div>
                     </div>
                   </div>
@@ -1605,7 +1605,7 @@ export default function ConfigPage() {
               } catch (e: any) {
                 setError('Failed to save schedule: ' + (e.response?.data?.message || e.message));
               } finally { setScheduleSaving(false); }
-            }} className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-md transition-all">
+            }} className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-3xl text-sm shadow-md shadow-indigo-600/20 hover-lift transition-premium">
               {scheduleSaving ? 'Saving...' : 'Save Schedule Settings'}
             </button>
           </div>

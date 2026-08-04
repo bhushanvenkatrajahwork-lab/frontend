@@ -52,7 +52,7 @@ export default function FormModal({
       />
 
       {/* Modal Card */}
-      <div className={`relative bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-zinc-700 w-full ${sizeClass} flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200`}>
+      <div className={`relative bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-700 w-full ${sizeClass} flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200`}>
         {/* Header */}
         <div className="flex items-start justify-between px-6 py-5 border-b border-slate-100 dark:border-zinc-800 shrink-0">
           <div>

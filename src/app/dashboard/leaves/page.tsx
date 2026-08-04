@@ -92,13 +92,13 @@ export default function LeavesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* TEACHER LEAVE SUBMISSION PANEL */}
         {user?.role === 'TEACHER' && (
-          <form onSubmit={handleApplyLeave} className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 space-y-3.5 shadow-xs">
+          <form onSubmit={handleApplyLeave} className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-5 space-y-3.5 shadow-xs">
             <h2 className="text-base font-semibold text-slate-800 dark:text-white flex items-center gap-2 mb-1">
               <Plus className="h-4 w-4 text-indigo-600" /> File Leave Request
             </h2>
 
             {success && (
-              <div className="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 p-2.5 rounded-lg text-xs border border-emerald-200 dark:border-emerald-900/30">
+              <div className="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 p-2.5 rounded-xl text-xs border border-emerald-200 dark:border-emerald-900/30">
                 {success}
               </div>
             )}
@@ -107,7 +107,7 @@ export default function LeavesPage() {
               <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">Leave Type</label>
               <select
                 value={leaveType} onChange={(e) => setLeaveType(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               >
                 <option value="CASUAL">Casual Leave</option>
                 <option value="SICK">Sick Leave</option>
@@ -120,14 +120,14 @@ export default function LeavesPage() {
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">Start Date</label>
                 <input
                   type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-2.5 py-2 border border-slate-200 dark:border-zinc-700 bg-transparent text-xs rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-2.5 py-2 border border-slate-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
               </div>
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">End Date</label>
                 <input
                   type="date" required value={endDate} onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-2.5 py-2 border border-slate-200 dark:border-zinc-700 bg-transparent text-xs rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full px-2.5 py-2 border border-slate-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
               </div>
             </div>
@@ -136,13 +136,13 @@ export default function LeavesPage() {
               <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">Reason for Absence</label>
               <textarea
                 required placeholder="Brief explanation" value={reason} onChange={(e) => setReason(e.target.value)} rows={3}
-                className="w-full px-3 py-2 border border-slate-200 dark:border-zinc-700 bg-transparent text-xs rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                className="w-full px-3 py-2 border border-slate-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
             </div>
 
             <button
               type="submit" disabled={submitting}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-3.5 rounded-lg text-xs shadow-xs transition-premium"
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-3.5 rounded-xl text-xs shadow-xs transition-premium"
             >
               {submitting ? 'Filing request...' : 'File Leave'}
             </button>
@@ -151,7 +151,7 @@ export default function LeavesPage() {
 
         {/* REVIEW PIPELINE FOR PRINCIPAL */}
         {user?.role !== 'TEACHER' && (
-          <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 space-y-3.5 shadow-xs">
+          <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-5 space-y-3.5 shadow-xs">
             <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-1 flex items-center gap-2">
               <Clock className="h-4 w-4 text-indigo-600" /> Pending Review
             </h2>
@@ -160,7 +160,7 @@ export default function LeavesPage() {
             ) : (
               <div className="space-y-3 max-h-[500px] overflow-y-auto pr-1">
                 {pendingLeaves.map((leave) => (
-                  <div key={leave._id} className="bg-slate-50 dark:bg-zinc-800/20 p-3.5 rounded-lg border border-slate-100 dark:border-zinc-800/40 text-xs space-y-1.5">
+                  <div key={leave._id} className="bg-slate-50 dark:bg-zinc-800/20 p-3.5 rounded-xl border border-slate-100 dark:border-zinc-800/40 text-xs space-y-1.5">
                     <div className="flex justify-between font-medium">
                       <span className="text-slate-800 dark:text-white">Teacher ID: {leave.teacherId?.employeeId}</span>
                       <span className="bg-indigo-50 text-indigo-600 dark:bg-indigo-950/20 px-2 py-0.5 rounded text-[10px] uppercase font-medium">{leave.type}</span>
@@ -190,7 +190,7 @@ export default function LeavesPage() {
 
         {/* LEAVE LOG LIST COLUMN */}
         <div className={user?.role === 'TEACHER' ? 'lg:col-span-8' : 'lg:col-span-7'}>
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
             <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
               <FileBadge2 className="h-4 w-4 text-indigo-600" /> Leave Logs
             </h2>
@@ -199,12 +199,12 @@ export default function LeavesPage() {
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
               </div>
             ) : leaves.length === 0 ? (
-              <p className="text-gray-500 text-sm text-center py-10">No leaves logged in the registry.</p>
+              <p className="text-slate-500 text-sm text-center py-10">No leaves logged in the registry.</p>
             ) : (
               <div className="overflow-x-auto max-h-[500px]">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
+                    <tr className="border-b border-slate-100 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
                       {user?.role !== 'TEACHER' && <th className="pb-3">Teacher</th>}
                       <th className="pb-3">Dates</th>
                       <th className="pb-3">Category</th>
@@ -216,17 +216,17 @@ export default function LeavesPage() {
                     {leaves.map((leave) => (
                       <tr key={leave._id}>
                         {user?.role !== 'TEACHER' && (
-                          <td className="py-4 font-semibold text-gray-900 dark:text-white">
+                          <td className="py-4 font-semibold text-slate-900 dark:text-white">
                             {leave.teacherId?.employeeId || 'Staff'}
                           </td>
                         )}
-                        <td className="py-4 text-gray-500">
+                        <td className="py-4 text-slate-500">
                           {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
                         </td>
-                        <td className="py-4 text-gray-500">{leave.type}</td>
-                        <td className="py-4 text-gray-500 max-w-xs truncate">{leave.reason}</td>
+                        <td className="py-4 text-slate-500">{leave.type}</td>
+                        <td className="py-4 text-slate-500 max-w-xs truncate">{leave.reason}</td>
                         <td className="py-4 text-right">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold ${
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl text-xs font-semibold ${
                             leave.status === 'APPROVED' ? 'bg-green-50 text-green-700 dark:bg-green-950/20' :
                             leave.status === 'REJECTED' ? 'bg-red-50 text-red-700 dark:bg-red-950/20' :
                             'bg-amber-50 text-amber-700 dark:bg-amber-950/20'
