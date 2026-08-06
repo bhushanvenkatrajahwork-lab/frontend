@@ -9,6 +9,7 @@ export default function SubstitutionsPage() {
   const [fairnessMetrics, setFairnessMetrics] = useState<any>(null);
   const [substitutions, setSubstitutions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedSubstitution, setSelectedSubstitution] = useState<any>(null);
   const user = useAuthStore((state) => state.user);
 
   const fetchMetricsAndSubs = async () => {
@@ -168,15 +169,19 @@ export default function SubstitutionsPage() {
                     const classObj = sub.classId as any;
 
                     return (
-                      <tr key={sub._id}>
+                      <tr 
+                        key={sub._id}
+                        onClick={() => setSelectedSubstitution(sub)}
+                        className="cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-800/40 transition-colors"
+                      >
                         <td className="py-4 text-gray-900 dark:text-white font-medium">
                           {new Date(sub.date).toLocaleDateString()}
                         </td>
                         <td className="py-4 text-gray-500 font-semibold">
-                          {absTeacherUser?.employeeId}
+                          {(absTeacherUser?.userId as any)?.name || absTeacherUser?.employeeId}
                         </td>
                         <td className="py-4 text-gray-550">
-                          {subTeacher?.employeeId}
+                          {(subTeacher?.userId as any)?.name || subTeacher?.employeeId}
                         </td>
                         <td className="py-4 text-gray-500">
                           Class {classObj ? `${classObj.grade}${classObj.section}` : 'N/A'}{' '}
@@ -207,6 +212,109 @@ export default function SubstitutionsPage() {
           )}
         </div>
       </div>
+
+      {/* SUBSTITUTION DETAIL MODAL */}
+      {selectedSubstitution && (
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <style>{`
+            @keyframes stamp-in-small {
+              0% { opacity: 0; transform: scale(3) rotate(-35deg); filter: drop-shadow(0 0 20px rgba(16,185,129,0)); }
+              20% { opacity: 1; transform: scale(2) rotate(-25deg); filter: drop-shadow(0 20px 20px rgba(16,185,129,0.3)); }
+              60% { transform: scale(0.9) rotate(-10deg); filter: drop-shadow(0 4px 6px rgba(16,185,129,0.2)); }
+              80% { transform: scale(1.1) rotate(-20deg); filter: drop-shadow(0 8px 12px rgba(16,185,129,0.25)); }
+              100% { opacity: 1; transform: scale(1) rotate(-15deg); filter: drop-shadow(0 5px 8px rgba(16,185,129,0.2)); }
+            }
+          `}</style>
+          <div className="relative bg-white dark:bg-zinc-950 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div className="px-6 py-4 border-b border-gray-100 dark:border-zinc-800 flex justify-between items-center bg-slate-50/50 dark:bg-zinc-900/50">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <HeartHandshake className="h-5 w-5 text-indigo-600" /> Substitution Details
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">Comprehensive view of the cover assignment.</p>
+              </div>
+              <button 
+                onClick={() => setSelectedSubstitution(null)}
+                className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 p-2 bg-gray-50 dark:bg-zinc-900 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="p-6 overflow-y-auto space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-slate-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-slate-100 dark:border-zinc-800">
+                  <p className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider mb-1">Date</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white">{new Date(selectedSubstitution.date).toLocaleDateString()}</p>
+                </div>
+                <div className="bg-slate-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-slate-100 dark:border-zinc-800">
+                  <p className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider mb-1">Period & Class</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                    Period {selectedSubstitution.periodIndex + 1} — Class {(selectedSubstitution.classId as any)?.grade}{(selectedSubstitution.classId as any)?.section}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-red-50/50 dark:bg-red-950/10 p-4 rounded-xl border border-red-100 dark:border-red-900/20">
+                  <p className="text-[10px] uppercase text-red-600 dark:text-red-400 font-semibold tracking-wider mb-1">Absent Teacher</p>
+                  <p className="text-sm font-bold text-red-900 dark:text-red-100">
+                    {((selectedSubstitution.teacherId as any)?.userId as any)?.name || (selectedSubstitution.teacherId as any)?.employeeId}
+                  </p>
+                  <p className="text-xs text-red-700/70 dark:text-red-400/70 mt-0.5">ID: {(selectedSubstitution.teacherId as any)?.employeeId}</p>
+                </div>
+                <div className="bg-emerald-50/50 dark:bg-emerald-950/10 p-4 rounded-xl border border-emerald-100 dark:border-emerald-900/20">
+                  <p className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400 font-semibold tracking-wider mb-1">Substitute Teacher</p>
+                  <p className="text-sm font-bold text-emerald-900 dark:text-emerald-100">
+                    {((selectedSubstitution.substituteId as any)?.userId as any)?.name || (selectedSubstitution.substituteId as any)?.employeeId}
+                  </p>
+                  <p className="text-xs text-emerald-700/70 dark:text-emerald-400/70 mt-0.5">ID: {(selectedSubstitution.substituteId as any)?.employeeId}</p>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-slate-100 dark:border-zinc-800 relative">
+                <div className="flex justify-between items-center mb-3">
+                  <p className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider">Assignment Status</p>
+                  
+                  {/* Small Stamp overlaying the status */}
+                  {selectedSubstitution.status === 'ACCEPTED' ? (
+                    <div 
+                      className="absolute right-2 top-0 pointer-events-none z-50"
+                      style={{
+                        animation: 'stamp-in-small 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        opacity: 0
+                      }}
+                    >
+                      <img src="/stamp-approved.png?v=2" alt="Approved Stamp" className="w-24 h-24 object-contain" />
+                    </div>
+                  ) : (
+                    <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase ${
+                      selectedSubstitution.status === 'REFUSED' ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400' :
+                      'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'
+                    }`}>
+                      {selectedSubstitution.status}
+                    </span>
+                  )}
+                </div>
+                
+                {selectedSubstitution.status === 'REFUSED' && selectedSubstitution.refusalReason && (
+                  <div className="bg-red-50 dark:bg-red-950/20 p-3 rounded-lg border border-red-100 dark:border-red-900/30">
+                    <p className="text-xs font-semibold text-red-800 dark:text-red-300 flex items-center gap-1.5 mb-1">
+                      <AlertCircle className="h-3.5 w-3.5" /> Refusal Reason
+                    </p>
+                    <p className="text-xs text-red-600 dark:text-red-400/80">{selectedSubstitution.refusalReason}</p>
+                  </div>
+                )}
+                
+                <div className="mt-4 pt-4 border-t border-slate-200 dark:border-zinc-800 flex justify-between items-center">
+                  <span className="text-xs text-slate-500 font-medium">Credits Allocated</span>
+                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">+{selectedSubstitution.creditEarned}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

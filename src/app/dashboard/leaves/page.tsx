@@ -13,6 +13,7 @@ export default function LeavesPage() {
   const [leaves, setLeaves] = useState<any[]>([]);
   const [pendingLeaves, setPendingLeaves] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedLeave, setSelectedLeave] = useState<any>(null);
 
   // Forms
   const [startDate, setStartDate] = useState('');
@@ -214,7 +215,11 @@ export default function LeavesPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
                     {leaves.map((leave) => (
-                      <tr key={leave._id}>
+                      <tr 
+                        key={leave._id}
+                        onClick={() => setSelectedLeave(leave)}
+                        className="cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-800/40 transition-colors"
+                      >
                         {user?.role !== 'TEACHER' && (
                           <td className="py-4 font-semibold text-slate-900 dark:text-white">
                             {(leave.teacherId?.userId as any)?.name || leave.teacherId?.employeeId || 'Staff'}
@@ -246,6 +251,96 @@ export default function LeavesPage() {
           </div>
         </div>
       </div>
+    </div>
+
+      {/* LEAVE DETAIL MODAL */}
+      {selectedLeave && (
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <style>{`
+            @keyframes stamp-in-small {
+              0% { opacity: 0; transform: scale(3) rotate(-35deg); filter: drop-shadow(0 0 20px rgba(16,185,129,0)); }
+              20% { opacity: 1; transform: scale(2) rotate(-25deg); filter: drop-shadow(0 20px 20px rgba(16,185,129,0.3)); }
+              60% { transform: scale(0.9) rotate(-10deg); filter: drop-shadow(0 4px 6px rgba(16,185,129,0.2)); }
+              80% { transform: scale(1.1) rotate(-20deg); filter: drop-shadow(0 8px 12px rgba(16,185,129,0.25)); }
+              100% { opacity: 1; transform: scale(1) rotate(-15deg); filter: drop-shadow(0 5px 8px rgba(16,185,129,0.2)); }
+            }
+          `}</style>
+          <div className="relative bg-white dark:bg-zinc-950 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div className="px-6 py-4 border-b border-gray-100 dark:border-zinc-800 flex justify-between items-center bg-slate-50/50 dark:bg-zinc-900/50">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <FileBadge2 className="h-5 w-5 text-indigo-600" /> Leave Details
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">Comprehensive view of the leave application.</p>
+              </div>
+              <button 
+                onClick={() => setSelectedLeave(null)}
+                className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 p-2 bg-gray-50 dark:bg-zinc-900 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="p-6 overflow-y-auto space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-slate-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-slate-100 dark:border-zinc-800">
+                  <p className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider mb-1">Dates</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                    {new Date(selectedLeave.startDate).toLocaleDateString()} - {new Date(selectedLeave.endDate).toLocaleDateString()}
+                  </p>
+                </div>
+                <div className="bg-slate-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-slate-100 dark:border-zinc-800">
+                  <p className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider mb-1">Category</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                    {selectedLeave.type} Leave
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <div className="bg-indigo-50/50 dark:bg-indigo-950/10 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/20">
+                  <p className="text-[10px] uppercase text-indigo-600 dark:text-indigo-400 font-semibold tracking-wider mb-1">Teacher Information</p>
+                  <p className="text-sm font-bold text-indigo-900 dark:text-indigo-100">
+                    {(selectedLeave.teacherId?.userId as any)?.name || selectedLeave.teacherId?.employeeId || 'Staff'}
+                  </p>
+                  <p className="text-xs text-indigo-700/70 dark:text-indigo-400/70 mt-0.5">ID: {selectedLeave.teacherId?.employeeId}</p>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-slate-100 dark:border-zinc-800">
+                <p className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider mb-2">Reason</p>
+                <p className="text-sm text-slate-700 dark:text-zinc-300">{selectedLeave.reason}</p>
+              </div>
+
+              <div className="bg-slate-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-slate-100 dark:border-zinc-800 relative">
+                <div className="flex justify-between items-center">
+                  <p className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider">Leave Status</p>
+                  
+                  {/* Small Stamp overlaying the status */}
+                  {selectedLeave.status === 'APPROVED' ? (
+                    <div 
+                      className="absolute right-2 -top-6 pointer-events-none z-50"
+                      style={{
+                        animation: 'stamp-in-small 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        opacity: 0
+                      }}
+                    >
+                      <img src="/stamp-approved.png?v=2" alt="Approved Stamp" className="w-24 h-24 object-contain" />
+                    </div>
+                  ) : (
+                    <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase ${
+                      selectedLeave.status === 'REJECTED' ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400' :
+                      'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'
+                    }`}>
+                      {selectedLeave.status}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
