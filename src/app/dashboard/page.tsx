@@ -27,12 +27,6 @@ export default function DashboardOverview() {
 
   // States for Teacher
   const [teacherData, setTeacherData] = useState<any>(null);
-  const [leaveType, setLeaveType] = useState('CASUAL');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [reason, setReason] = useState('');
-  const [leaveLoading, setLeaveLoading] = useState(false);
-  const [leaveSuccess, setLeaveSuccess] = useState('');
 
   // Fetch dashboards based on roles
   const loadDashboardData = async () => {
@@ -90,29 +84,7 @@ export default function DashboardOverview() {
     }
   };
 
-  // Leave submit handler for Teacher
-  const handleApplyLeave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLeaveLoading(true);
-    setLeaveSuccess('');
-    try {
-      await api.post('/leaves/apply', {
-        startDate,
-        endDate,
-        type: leaveType,
-        reason
-      });
-      setLeaveSuccess('Leave application submitted successfully!');
-      setStartDate('');
-      setEndDate('');
-      setReason('');
-      loadDashboardData();
-    } catch (err) {
-      console.error('Error applying for leave', err);
-    } finally {
-      setLeaveLoading(false);
-    }
-  };
+  // Teacher form is now in Leaves page
 
   if (loading) {
     return (
@@ -366,57 +338,58 @@ export default function DashboardOverview() {
         </div>
       </div>
 
-      {/* Grid: Left Column (Timetable), Right Column (Apply Leave & Substitute tracking) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* PERSONAL SCHEDULE */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
-            <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4">My Weekly Schedule</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full table-fixed min-w-[600px] border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-zinc-850 text-slate-400 text-xs font-medium uppercase">
-                    <th className="pb-3 text-left w-20">Day</th>
-                    {periods.map((p) => (
-                      <th key={p} className="pb-3 text-center">P{p + 1}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-850">
-                  {days.map((day) => (
-                    <tr key={day} className="text-xs">
-                      <td className="py-3 font-semibold text-slate-800 dark:text-white">{day.substring(0, 3)}</td>
-                      {periods.map((p) => {
-                        const slot = getSlotDetails(day, p);
-                        return (
-                          <td key={p} className="py-2 px-1">
-                            {slot ? (
-                              <div className="bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 p-2 rounded-lg text-center space-y-0.5">
-                                <p className="font-semibold text-indigo-700 dark:text-indigo-400">{slot.className}</p>
-                                <p className="text-[10px] text-slate-400 truncate">{slot.isLab ? 'Lab Session' : 'Theory'}</p>
-                              </div>
-                            ) : (
-                              <div className="bg-slate-50 dark:bg-zinc-800/20 border border-dashed border-slate-200 dark:border-zinc-800 p-2 rounded-lg text-center text-[10px] text-slate-400">
-                                Free
-                              </div>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
+      {/* Grid for Dashboard */}
+      <div className="space-y-6">
+        {/* PERSONAL SCHEDULE - FULL WIDTH */}
+        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4">My Weekly Schedule</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full table-fixed min-w-[800px] border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-zinc-850 text-slate-400 text-xs font-medium uppercase">
+                  <th className="pb-3 text-left w-20">Day</th>
+                  {periods.map((p) => (
+                    <th key={p} className="pb-3 text-center">P{p + 1}</th>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-zinc-850">
+                {days.map((day) => (
+                  <tr key={day} className="text-xs">
+                    <td className="py-3 font-semibold text-slate-800 dark:text-white">{day.substring(0, 3)}</td>
+                    {periods.map((p) => {
+                      const slot = getSlotDetails(day, p);
+                      return (
+                        <td key={p} className="py-2 px-1">
+                          {slot ? (
+                            <div className="bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 p-2.5 rounded-lg text-center space-y-1">
+                              <p className="font-semibold text-indigo-700 dark:text-indigo-400 text-[11px]">{slot.className}</p>
+                              <p className="text-[10px] text-slate-500 truncate">{slot.isLab ? 'Lab Session' : 'Theory'}</p>
+                            </div>
+                          ) : (
+                            <div className="bg-slate-50 dark:bg-zinc-800/20 border border-dashed border-slate-200 dark:border-zinc-800 p-2.5 rounded-lg text-center text-[11px] text-slate-400 h-full flex items-center justify-center min-h-[46px]">
+                              Free
+                            </div>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        </div>
 
+        {/* BOTTOM ROW: Leave History & Substitution Tracker */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* MY LEAVE HISTORY SUMMARY */}
           <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
             <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4">My Leave History</h2>
             {leaveHistory.length === 0 ? (
               <p className="text-slate-400 text-xs text-center py-4">You have not applied for any leaves this year.</p>
             ) : (
-              <div className="overflow-x-auto max-h-[250px] overflow-y-auto">
+              <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-zinc-800 text-slate-400 font-medium uppercase">
@@ -433,7 +406,7 @@ export default function DashboardOverview() {
                           {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
                         </td>
                         <td className="py-2.5 text-slate-500">{leave.type}</td>
-                        <td className="py-2.5 text-slate-500 max-w-[200px] truncate">{leave.reason}</td>
+                        <td className="py-2.5 text-slate-500 max-w-[150px] truncate">{leave.reason}</td>
                         <td className="py-2.5">
                           <span className={`inline-block px-2 py-0.5 text-[11px] font-medium rounded ${
                             leave.status === 'APPROVED' ? 'bg-green-50 text-green-700 dark:bg-green-950/20' :
@@ -450,104 +423,22 @@ export default function DashboardOverview() {
               </div>
             )}
           </div>
-        </div>
-
-        {/* APPLY LEAVE & SUBSTITUTION ASSIGNMENTS TRACKER */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* LEAVE APPLY WIDGET */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
-            <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-              <Plus className="h-4 w-4 text-indigo-600" /> Apply for Leave
-            </h2>
-
-            {leaveSuccess && (
-              <div className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 p-2.5 rounded-lg text-xs mb-3 border border-emerald-200 dark:border-emerald-900/30">
-                {leaveSuccess}
-              </div>
-            )}
-
-            <form onSubmit={handleApplyLeave} className="space-y-3.5">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Category
-                </label>
-                <select
-                  value={leaveType}
-                  onChange={(e) => setLeaveType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                >
-                  <option value="CASUAL">Casual Leave</option>
-                  <option value="SICK">Sick Leave</option>
-                  <option value="EMERGENCY">Emergency Leave</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    Start Date
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    End Date
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Reason / Description
-                </label>
-                <textarea
-                  required
-                  placeholder="State the reason for leave"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  rows={2.5}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={leaveLoading}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-3.5 rounded-lg shadow-xs transition-premium disabled:opacity-50 text-xs"
-              >
-                {leaveLoading ? 'Submitting...' : 'Submit Request'}
-              </button>
-            </form>
-          </div>
 
           {/* SUBSTITUTION TRACKER WIDGET */}
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs flex flex-col">
             <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-2">Substitution Tracker</h2>
-            <p className="text-xs text-slate-500 mb-3 leading-relaxed">
+            <p className="text-xs text-slate-500 mb-4 leading-relaxed">
               When your leaves are approved, check here to verify which substitute teachers have been allotted to cover your class slots.
             </p>
 
             {substitutionsForMyLeaves.length === 0 ? (
-              <div className="bg-slate-50 dark:bg-zinc-800/10 border border-dashed border-slate-200 dark:border-zinc-800 p-3 rounded-lg text-center text-xs text-slate-400">
+              <div className="bg-slate-50 dark:bg-zinc-800/10 border border-dashed border-slate-200 dark:border-zinc-800 p-4 rounded-lg text-center text-xs text-slate-400 flex-1 flex items-center justify-center">
                 No active substitutions tracked.
               </div>
             ) : (
-              <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
                 {substitutionsForMyLeaves.map((sub: any) => (
-                  <div key={sub.id} className="bg-slate-50 dark:bg-zinc-800/20 border border-slate-100 dark:border-zinc-800/60 p-2.5 rounded-lg text-xs space-y-1">
+                  <div key={sub.id} className="bg-slate-50 dark:bg-zinc-800/20 border border-slate-100 dark:border-zinc-800/60 p-3 rounded-lg text-xs space-y-1.5">
                     <div className="flex justify-between font-medium">
                       <span className="text-slate-800 dark:text-white">Class {sub.className}</span>
                       <span className="text-indigo-600 dark:text-indigo-400">Period {sub.periodIndex + 1}</span>
@@ -556,7 +447,7 @@ export default function DashboardOverview() {
                       <span>Date: {new Date(sub.date).toLocaleDateString()}</span>
                       <span>Day: {sub.dayOfWeek.substring(0, 3)}</span>
                     </div>
-                    <div className="flex justify-between items-center pt-1 border-t border-slate-200/50 dark:border-zinc-800/50">
+                    <div className="flex justify-between items-center pt-1.5 border-t border-slate-200/50 dark:border-zinc-800/50">
                       <span className="text-slate-400">Substitute:</span>
                       <span className="font-medium text-slate-800 dark:text-white">
                         {sub.substituteTeacherName ? `Teacher ${sub.substituteTeacherName}` : 'Assigning...'}
