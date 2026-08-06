@@ -281,7 +281,7 @@ export default function SubstitutionsPage() {
                     <div 
                       className="absolute right-2 top-0 pointer-events-none z-50"
                       style={{
-                        animation: 'stamp-in-small 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        animation: 'stamp-in-small 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
                         opacity: 0
                       }}
                     >

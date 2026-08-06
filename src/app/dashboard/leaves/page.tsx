@@ -203,14 +203,14 @@ export default function LeavesPage() {
               <p className="text-slate-500 text-sm text-center py-10">No leaves logged in the registry.</p>
             ) : (
               <div className="overflow-x-auto max-h-[500px]">
-                <table className="w-full text-left text-sm">
+                <table className="w-full text-left text-sm whitespace-nowrap">
                   <thead>
                     <tr className="border-b border-slate-100 dark:border-zinc-800 text-gray-400 text-xs font-semibold uppercase">
-                      {user?.role !== 'TEACHER' && <th className="pb-3">Teacher</th>}
-                      <th className="pb-3">Dates</th>
-                      <th className="pb-3">Category</th>
-                      <th className="pb-3">Reason</th>
-                      <th className="pb-3 text-right">Status</th>
+                      {user?.role !== 'TEACHER' && <th className="pb-3 pr-6 font-semibold">Teacher</th>}
+                      <th className="pb-3 pr-6 font-semibold">Dates</th>
+                      <th className="pb-3 pr-6 font-semibold">Category</th>
+                      <th className="pb-3 pr-6 font-semibold w-1/3">Reason</th>
+                      <th className="pb-3 pl-6 text-right font-semibold">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-zinc-850">
@@ -221,24 +221,28 @@ export default function LeavesPage() {
                         className="cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-800/40 transition-colors"
                       >
                         {user?.role !== 'TEACHER' && (
-                          <td className="py-4 font-semibold text-slate-900 dark:text-white">
+                          <td className="py-4 pr-6 font-semibold text-slate-900 dark:text-white">
                             {(leave.teacherId?.userId as any)?.name || leave.teacherId?.employeeId || 'Staff'}
                           </td>
                         )}
-                        <td className="py-4 text-slate-500">
+                        <td className="py-4 pr-6 text-slate-500 font-medium">
                           {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
                         </td>
-                        <td className="py-4 text-slate-500">{leave.type}</td>
-                        <td className="py-4 text-slate-500 max-w-xs truncate">{leave.reason}</td>
-                        <td className="py-4 text-right">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl text-xs font-semibold ${
+                        <td className="py-4 pr-6 text-slate-500">
+                          <span className="bg-slate-100 dark:bg-zinc-800 px-2 py-1 rounded text-xs font-medium">
+                            {leave.type}
+                          </span>
+                        </td>
+                        <td className="py-4 pr-6 text-slate-500 max-w-[200px] truncate" title={leave.reason}>{leave.reason}</td>
+                        <td className="py-4 pl-6 text-right">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold ${
                             leave.status === 'APPROVED' ? 'bg-green-50 text-green-700 dark:bg-green-950/20' :
                             leave.status === 'REJECTED' ? 'bg-red-50 text-red-700 dark:bg-red-950/20' :
                             'bg-amber-50 text-amber-700 dark:bg-amber-950/20'
                           }`}>
-                            {leave.status === 'APPROVED' ? <CheckCircle2 className="h-3 w-3" /> :
-                             leave.status === 'REJECTED' ? <XCircle className="h-3 w-3" /> :
-                             <Clock className="h-3 w-3" />}
+                            {leave.status === 'APPROVED' ? <CheckCircle2 className="h-3.5 w-3.5" /> :
+                             leave.status === 'REJECTED' ? <XCircle className="h-3.5 w-3.5" /> :
+                             <Clock className="h-3.5 w-3.5" />}
                             {leave.status}
                           </span>
                         </td>
