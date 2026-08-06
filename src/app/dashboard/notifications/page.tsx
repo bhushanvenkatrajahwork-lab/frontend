@@ -38,6 +38,8 @@ export default function NotificationsPage() {
   useEffect(() => {
     if (user?.role === 'TEACHER') {
       loadData();
+    } else if (user) {
+      setLoading(false);
     }
   }, [user]);
 
@@ -56,6 +58,16 @@ export default function NotificationsPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+
+  if (user && user.role !== 'TEACHER') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+        <AlertTriangle className="h-12 w-12 text-red-500 mb-4" />
+        <h2 className="text-xl font-bold text-slate-800 dark:text-white">Access Denied</h2>
+        <p className="text-slate-500 dark:text-slate-400 mt-2">You do not have permission to view teacher notifications.</p>
       </div>
     );
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useAuthStore } from '../../../store/authStore';
 import { api } from '../../../services/api';
 import { HeartHandshake, AlertCircle, CalendarRange, Sparkles, RefreshCw } from 'lucide-react';
 
@@ -8,6 +9,7 @@ export default function SubstitutionsPage() {
   const [fairnessMetrics, setFairnessMetrics] = useState<any>(null);
   const [substitutions, setSubstitutions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const user = useAuthStore((state) => state.user);
 
   const fetchMetricsAndSubs = async () => {
     setLoading(true);
@@ -26,13 +28,27 @@ export default function SubstitutionsPage() {
   };
 
   useEffect(() => {
-    fetchMetricsAndSubs();
-  }, []);
+    if (user && ['SCHOOL_ADMIN', 'PRINCIPAL'].includes(user.role)) {
+      fetchMetricsAndSubs();
+    } else if (user) {
+      setLoading(false);
+    }
+  }, [user]);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+
+  if (user && !['SCHOOL_ADMIN', 'PRINCIPAL'].includes(user.role)) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+        <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
+        <h2 className="text-xl font-bold text-slate-800 dark:text-white">Access Denied</h2>
+        <p className="text-slate-500 dark:text-slate-400 mt-2">You do not have permission to view the substitution fairness ledger.</p>
       </div>
     );
   }
@@ -104,7 +120,7 @@ export default function SubstitutionsPage() {
                   return (
                     <div key={idx} className="space-y-1 text-xs">
                       <div className="flex justify-between font-medium">
-                        <span className="text-slate-700 dark:text-zinc-300">{item.name} ({item.employeeId})</span>
+                        <span className="text-slate-700 dark:text-zinc-300">{item.name}</span>
                         <span className="text-indigo-600 dark:text-indigo-400 font-medium">{item.credits} Credits</span>
                       </div>
                       <div className="h-1.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
