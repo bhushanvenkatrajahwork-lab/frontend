@@ -22,6 +22,7 @@ export default function TimetablePage() {
   const [errorBanner, setErrorBanner] = useState('');
   const [clashList, setClashList] = useState<any[]>([]);
   const [successBanner, setSuccessBanner] = useState('');
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
   
   // School Settings & Breaks Configuration
   const [schoolConfig, setSchoolConfig] = useState<any>(null);
@@ -289,7 +290,11 @@ export default function TimetablePage() {
       const foundBreak = breaks.find((b: any) => b.afterPeriod === i + 1);
       if (foundBreak) {
         const bEnd = addMins(current, foundBreak.duration);
-        cols.push({ type: 'break', name: foundBreak.name, startTime: current, endTime: bEnd, duration: foundBreak.duration });
+        let displayName = foundBreak.name;
+        if (displayName) {
+          displayName = displayName.replace(/short break/i, 'Break').replace(/lunch break/i, 'Lunch');
+        }
+        cols.push({ type: 'break', name: displayName, startTime: current, endTime: bEnd, duration: foundBreak.duration });
         current = bEnd;
       }
     }
@@ -428,123 +433,22 @@ export default function TimetablePage() {
         </div>
       )}
 
-      {/* Grid: Left Options/Generate and Right Timetable View */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* RUN GENERATION & VERSION SNAPSHOT PANEL */}
-        <div className="lg:col-span-3 space-y-6">
-          {/* TRIGGER AUTO-GENERATION */}
-          <form onSubmit={handleAutoGenerate} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-4">
-            <h3 className="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-              <Play className="h-5 w-5 text-indigo-600" /> Run Scheduling Engine
-            </h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              Launches the backtrack solver to generate clash-free allocations for classes, teachers, and laboratories.
-            </p>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Academic Year</label>
-              <input
-                type="text" required value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-              />
-            </div>
-
-            {/* SUBJECT WEEKLY PERIODS CONFIGURATION */}
-            <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-zinc-800">
-              <div className="flex justify-between items-center">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Class Weekly Periods
-                </label>
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">For selected class</span>
-              </div>
-              <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1 custom-scrollbar">
-                {!selectedClassId ? (
-                   <p className="text-xs text-gray-500 text-center py-6">Select a class section from the dropdown on the right to edit its curriculum.</p>
-                ) : (
-                  (() => {
-                    const currentClass = classes.find(c => c._id === selectedClassId);
-                    if (!currentClass || !currentClass.subjectRequirements || currentClass.subjectRequirements.length === 0) {
-                      return <p className="text-xs text-gray-500 text-center py-6">No subjects assigned to this class.</p>;
-                    }
-                    const classSubjects = currentClass.subjectRequirements.map((req: any) => {
-                      const sId = typeof req.subjectId === 'object' ? req.subjectId._id : req.subjectId;
-                      const sub = typeof req.subjectId === 'object' && req.subjectId.name ? req.subjectId : subjects.find(s => s._id === sId);
-                      return { req, sub };
-                    }).filter((x: any) => x.sub);
-
-                    return classSubjects.map(({ sub }: any) => (
-                      <div key={sub._id} className="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-zinc-700/60 text-xs">
-                        <div className="min-w-0 pr-2">
-                          <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">{sub.name}</p>
-                          <p className="text-[10px] text-slate-400">{sub.code}</p>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-1 rounded-lg">
-                          <input
-                            type="number" required min={1} max={12}
-                            value={subjectPeriods[sub._id] ?? 4}
-                            onChange={(e) => {
-                              const val = parseInt(e.target.value) || 1;
-                              setSubjectPeriods(prev => ({ ...prev, [sub._id]: val }));
-                            }}
-                            className="w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent font-bold text-indigo-600 dark:text-indigo-400"
-                          />
-                          <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
-                        </div>
-                      </div>
-                    ));
-                  })()
-                )}
-              </div>
-            </div>
-
-            <button
-              type="submit" disabled={generating}
-              className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-md disabled:opacity-50 transition-premium"
-            >
-              {generating ? 'Engine Running...' : 'Generate Clash-Free Grid'}
-            </button>
-          </form>
-
-          {/* SNAPSHOT VERSION CONTROL */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
-            <h3 className="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2 mb-3">
-              <RotateCcw className="h-5 w-5 text-indigo-600" /> Version History
-            </h3>
-            <p className="text-xs text-gray-500 leading-relaxed mb-4">
-              Allows restoring previous grids to resolve changes or roll back manual modifications.
-            </p>
-
-            {versions.length === 0 ? (
-              <p className="text-gray-500 text-xs text-center py-4">No snapshot versions found.</p>
-            ) : (
-              <div className="space-y-3 max-h-[250px] overflow-y-auto pr-1">
-                {versions.map((ver) => (
-                  <div key={ver._id} className="bg-gray-50 dark:bg-zinc-800/20 p-3 rounded-xl border border-gray-200/50 dark:border-zinc-800/40 text-xs space-y-2">
-                    <div className="flex justify-between font-bold">
-                      <span className="text-gray-900 dark:text-white">v{ver.versionNumber}</span>
-                      <span className="text-gray-400">{new Date(ver.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                    </div>
-                    <p className="text-gray-500 text-[10px] leading-relaxed">{ver.description || 'Manual modification'}</p>
-                    <button
-                      onClick={() => handleRestoreVersion(ver._id)}
-                      className="w-full bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 font-semibold py-1.5 px-2.5 rounded text-[10px] transition-premium"
-                    >
-                      Restore to Version {ver.versionNumber}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+      {/* TOP CONFIGURATION AND ACTIONS BAR */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-zinc-900 p-4 rounded-xl border border-gray-200 dark:border-zinc-800 shadow-xs">
+        <div>
+          <h3 className="font-bold text-xl text-gray-900 dark:text-white font-outfit">Class Schedule View</h3>
+          <p className="text-xs text-gray-500">Select a section. Drag cells to swap, checks automatically run in real-time.</p>
         </div>
-
-        {/* TIMETABLE DYNAMIC GRID EDITOR */}
-        <div className="lg:col-span-9 space-y-6">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-              <div>
-                <h3 className="font-bold text-xl text-gray-900 dark:text-white font-outfit">Class Schedule View</h3>
-                <p className="text-xs text-gray-500">Select a section. Drag cells to swap, checks automatically run in real-time.</p>
-              </div>
+        
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => setIsConfigModalOpen(true)}
+            className="flex items-center gap-2 bg-indigo-650 hover:bg-indigo-700 text-white font-semibold px-4 py-2 text-sm rounded-xl transition-all shadow-sm"
+          >
+            <Play className="h-4 w-4" /> Engine & Config
+          </button>
+          
+          <div className="h-6 w-px bg-gray-200 dark:bg-zinc-700 mx-1 hidden sm:block"></div>
               
               <div className="flex items-center gap-3">
                 {timetable && (
@@ -577,93 +481,97 @@ export default function TimetablePage() {
                   {classes.map(c => <option key={c._id} value={c._id}>{c.grade}{c.section && c.section !== 'DEFAULT' ? ` — ${c.section}` : ''}</option>)}
                 </select>
               </div>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 shadow-sm">
+          {loadingGrid ? (
+            <div className="flex items-center justify-center min-h-[450px]">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
             </div>
+          ) : !timetable ? (
+            <div className="flex flex-col items-center justify-center min-h-[450px] text-gray-500">
+              <Calendar className="h-12 w-12 text-gray-400 mb-2" />
+              <p className="font-semibold text-gray-800 dark:text-zinc-300">No Timetable Scheduled</p>
+              <p className="text-sm">Click "Engine & Config" to generate schedules for your classes.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {/* Scorecard banner */}
+              <div className="flex justify-between items-center bg-indigo-50/50 dark:bg-indigo-950/20 px-4 py-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/30 text-xs">
+                <span className="text-gray-500">Validation Score: <strong className="text-indigo-600 dark:text-indigo-400 text-sm">{timetable.validationScore || 100}/100</strong></span>
+                <span className="text-gray-400 flex items-center gap-1"><HelpCircle className="h-3.5 w-3.5" /> Drag cards to swap slots</span>
+              </div>                
 
-            {loadingGrid ? (
-              <div className="flex items-center justify-center min-h-[350px]">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-              </div>
-            ) : !timetable ? (
-              <div className="flex flex-col items-center justify-center min-h-[350px] text-gray-500">
-                <Calendar className="h-12 w-12 text-gray-400 mb-2" />
-                <p className="font-semibold text-gray-800 dark:text-zinc-300">No Timetable Scheduled</p>
-                <p className="text-sm">Click "Run Scheduling Engine" to generate schedules for your classes.</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {/* Scorecard banner */}
-                <div className="flex justify-between items-center bg-indigo-50/50 dark:bg-indigo-950/20 px-4 py-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/30 text-xs">
-                  <span className="text-gray-500">Validation Score: <strong className="text-indigo-600 dark:text-indigo-400 text-sm">{timetable.validationScore || 100}/100</strong></span>
-                  <span className="text-gray-400 flex items-center gap-1"><HelpCircle className="h-3.5 w-3.5" /> Drag cards to swap slots</span>
-                </div>                {/* Grid */}
-                <div className="border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm bg-gray-50/20 dark:bg-zinc-950/20">
-                  <table className="w-full table-fixed border-collapse text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 dark:bg-zinc-800/40 text-slate-700 dark:text-zinc-300 font-semibold border-b border-gray-200 dark:border-zinc-800">
-                        <th className="p-2 border-r border-gray-200 dark:border-zinc-800 text-center w-14 font-bold">Day</th>
-                        {getTimeline().map((col, idx) => (
-                          <th key={idx} className="p-2 border-r border-gray-200 dark:border-zinc-800 text-center font-bold">
-                            <div>{col.type === 'period' ? `Period ${col.index! + 1}` : col.name}</div>
-                            <div className="text-[9px] font-normal text-gray-400 dark:text-zinc-500 mt-0.5">{col.startTime} – {col.endTime}</div>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {days.map((day) => (
-                        <tr key={day} className="border-b border-gray-150 dark:border-zinc-850 hover:bg-slate-50/30 dark:hover:bg-zinc-900/10">
-                          <td className="p-2 font-bold bg-slate-50 dark:bg-zinc-800/20 border-r border-gray-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 text-center align-middle">
-                            {day.substring(0, 3)}
-                          </td>
-                          {getTimeline().map((col, idx) => {
-                            if (col.type === 'break') {
-                              return (
-                                <td key={idx} className="p-1 border-r border-gray-200 dark:border-zinc-800 bg-amber-50/40 dark:bg-amber-950/10 align-middle">
-                                  <div className="text-center font-bold text-[10px] text-amber-700 dark:text-amber-400 uppercase select-none tracking-wider">
-                                    {col.name}
-                                  </div>
-                                </td>
-                              );
-                            }
-
-                            const slot = getSlot(day, col.index!);
-
+              {/* Grid - styled exactly like teacher view */}
+              <div className="overflow-x-auto rounded-xl shadow-sm border border-slate-200 dark:border-zinc-700">
+                <table className="w-full table-fixed border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-100/50 dark:bg-zinc-800/50 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
+                      <th className="py-4 text-center w-24 border border-slate-300 dark:border-zinc-600">Day</th>
+                      {getTimeline().map((col, idx) => (
+                        <th key={idx} className="py-4 text-center border border-slate-300 dark:border-zinc-600">
+                          <div>{col.type === 'period' ? `P${col.index! + 1}` : col.name}</div>
+                          <div className="text-[9px] font-normal mt-1 normal-case tracking-normal">{col.startTime} – {col.endTime}</div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {days.map((day) => (
+                      <tr key={day} className="text-xs">
+                        <td className="py-4 text-center font-bold text-slate-800 dark:text-white border border-slate-300 dark:border-zinc-600 bg-slate-50/20 dark:bg-zinc-800/10 align-middle">
+                          {day.substring(0, 3)}
+                        </td>
+                        {getTimeline().map((col, idx) => {
+                          if (col.type === 'break') {
                             return (
-                              <td
-                                key={idx}
-                                className="p-1 border-r border-gray-200 dark:border-zinc-800 align-middle"
-                                onDragOver={(e) => e.preventDefault()}
-                                onDrop={(e) => handleDrop(e, day, col.index!)}
-                              >
-                                {slot ? (
-                                  <div
-                                    draggable={true}
-                                    onDragStart={(e) => handleDragStart(e, day, col.index!)}
-                                    className="bg-white dark:bg-zinc-900 border border-indigo-150 dark:border-indigo-900/50 p-1.5 rounded-lg text-center cursor-grab hover:border-indigo-400 dark:hover:border-indigo-650 transition-all shadow-sm active:cursor-grabbing h-14 flex flex-col justify-center min-w-0"
-                                  >
-                                    <p className="font-bold text-[11px] text-indigo-650 dark:text-indigo-400 truncate">{slot.subjectId?.name}</p>
-                                    <p className="text-[9px] text-gray-400 dark:text-zinc-500 font-medium truncate mt-0.5">{(slot.teacherId?.userId as any)?.name || slot.teacherId?.employeeId}</p>
-                                  </div>
-                                ) : (
-                                  <div
-                                    onDragOver={(e) => e.preventDefault()}
-                                    onDrop={(e) => handleDrop(e, day, col.index!)}
-                                    className="bg-slate-50/50 dark:bg-zinc-900/10 border border-dashed border-gray-200 dark:border-zinc-800 p-1.5 rounded-lg text-center text-[10px] text-gray-400 h-14 flex items-center justify-center italic"
-                                  >
-                                    Free
-                                  </div>
-                                )}
+                              <td key={idx} className="p-2 border border-slate-300 dark:border-zinc-600 bg-amber-50/40 dark:bg-amber-950/10 align-middle">
+                                <div className="text-center font-bold text-[10px] text-amber-700 dark:text-amber-400 uppercase select-none tracking-widest whitespace-nowrap" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', margin: 'auto' }}>
+                                  {col.name}
+                                </div>
                               </td>
                             );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                          }
+
+                          const slot = getSlot(day, col.index!);
+
+                          return (
+                            <td
+                              key={idx}
+                              className="p-2 border border-slate-300 dark:border-zinc-600 align-middle"
+                              onDragOver={(e) => e.preventDefault()}
+                              onDrop={(e) => handleDrop(e, day, col.index!)}
+                            >
+                              {slot ? (
+                                <div
+                                  draggable={true}
+                                  onDragStart={(e) => handleDragStart(e, day, col.index!)}
+                                  className="bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 p-3 rounded-lg text-center cursor-grab hover:border-indigo-400 dark:hover:border-indigo-650 transition-all active:cursor-grabbing min-h-[56px] flex flex-col justify-center min-w-0 space-y-1.5 shadow-[0_2px_4px_rgba(0,0,0,0.02)]"
+                                >
+                                  <p className="font-bold text-indigo-700 dark:text-indigo-400 text-[11.5px] truncate">{slot.subjectId?.name}</p>
+                                  <p className="text-[10px] text-slate-500 font-medium truncate">{(slot.teacherId?.userId as any)?.name || slot.teacherId?.employeeId}</p>
+                                </div>
+                              ) : (
+                                <div
+                                  onDragOver={(e) => e.preventDefault()}
+                                  onDrop={(e) => handleDrop(e, day, col.index!)}
+                                  className="bg-slate-50/50 dark:bg-zinc-800/10 border border-dashed border-slate-300 dark:border-zinc-600 p-3 rounded-lg text-center text-[11px] text-slate-400 flex items-center justify-center min-h-[56px]"
+                                >
+                                  Free
+                                </div>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
       
@@ -816,6 +724,139 @@ export default function TimetablePage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* CONFIGURATION AND GENERATOR MODAL */}
+      {isConfigModalOpen && (
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-950 rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div className="px-6 py-4 border-b border-gray-100 dark:border-zinc-800 flex justify-between items-center">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Play className="h-5 w-5 text-indigo-600" /> Engine Configuration & History
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">Generate new timetables or restore previous snapshots.</p>
+              </div>
+              <button 
+                onClick={() => setIsConfigModalOpen(false)}
+                className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 p-2 bg-gray-50 dark:bg-zinc-900 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="p-6 overflow-y-auto flex-1 bg-gray-50/30 dark:bg-zinc-950/30">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* TRIGGER AUTO-GENERATION */}
+                <form onSubmit={handleAutoGenerate} className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 space-y-4 h-max shadow-sm">
+                  <h3 className="font-bold text-lg text-gray-900 dark:text-white">
+                    Run Scheduling Engine
+                  </h3>
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    Launches the backtrack solver to generate clash-free allocations for classes, teachers, and laboratories.
+                  </p>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Academic Year</label>
+                    <input
+                      type="text" required value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 dark:border-zinc-700 bg-transparent text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    />
+                  </div>
+
+                  {/* SUBJECT WEEKLY PERIODS CONFIGURATION */}
+                  <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-zinc-800">
+                    <div className="flex justify-between items-center">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                        Class Weekly Periods
+                      </label>
+                      <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">For selected class</span>
+                    </div>
+                    <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+                      {!selectedClassId ? (
+                         <p className="text-xs text-gray-500 text-center py-6">Select a class section from the main screen to edit its curriculum.</p>
+                      ) : (
+                        (() => {
+                          const currentClass = classes.find(c => c._id === selectedClassId);
+                          if (!currentClass || !currentClass.subjectRequirements || currentClass.subjectRequirements.length === 0) {
+                            return <p className="text-xs text-gray-500 text-center py-6">No subjects assigned to this class.</p>;
+                          }
+                          const classSubjects = currentClass.subjectRequirements.map((req: any) => {
+                            const sId = typeof req.subjectId === 'object' ? req.subjectId._id : req.subjectId;
+                            const sub = typeof req.subjectId === 'object' && req.subjectId.name ? req.subjectId : subjects.find(s => s._id === sId);
+                            return { req, sub };
+                          }).filter((x: any) => x.sub);
+
+                          return classSubjects.map(({ sub }: any) => (
+                            <div key={sub._id} className="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-zinc-700/60 text-xs">
+                              <div className="min-w-0 pr-2">
+                                <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">{sub.name}</p>
+                                <p className="text-[10px] text-slate-400">{sub.code}</p>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2 py-1 rounded-lg">
+                                <input
+                                  type="number" required min={1} max={12}
+                                  value={subjectPeriods[sub._id] ?? 4}
+                                  onChange={(e) => {
+                                    const val = parseInt(e.target.value) || 1;
+                                    setSubjectPeriods(prev => ({ ...prev, [sub._id]: val }));
+                                  }}
+                                  className="w-7 text-center text-xs border-0 p-0 focus:outline-none bg-transparent font-bold text-indigo-600 dark:text-indigo-400"
+                                />
+                                <span className="text-[10px] text-slate-400 font-medium">hr/wk</span>
+                              </div>
+                            </div>
+                          ));
+                        })()
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit" disabled={generating}
+                    className="w-full bg-indigo-650 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-md disabled:opacity-50 transition-premium"
+                  >
+                    {generating ? 'Engine Running...' : 'Generate Clash-Free Grid'}
+                  </button>
+                </form>
+
+                {/* SNAPSHOT VERSION CONTROL */}
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 h-max shadow-sm">
+                  <h3 className="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2 mb-3">
+                    <RotateCcw className="h-5 w-5 text-indigo-600" /> Version History
+                  </h3>
+                  <p className="text-xs text-gray-500 leading-relaxed mb-4">
+                    Allows restoring previous grids to resolve changes or roll back manual modifications.
+                  </p>
+
+                  {versions.length === 0 ? (
+                    <p className="text-gray-500 text-xs text-center py-4">No snapshot versions found.</p>
+                  ) : (
+                    <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+                      {versions.map((ver) => (
+                        <div key={ver._id} className="bg-gray-50 dark:bg-zinc-800/20 p-3 rounded-xl border border-gray-200/50 dark:border-zinc-800/40 text-xs space-y-2">
+                          <div className="flex justify-between font-bold">
+                            <span className="text-gray-900 dark:text-white">v{ver.versionNumber}</span>
+                            <span className="text-gray-400">{new Date(ver.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          </div>
+                          <p className="text-gray-500 text-[10px] leading-relaxed">{ver.description || 'Manual modification'}</p>
+                          <button
+                            onClick={() => {
+                              handleRestoreVersion(ver._id);
+                              setIsConfigModalOpen(false);
+                            }}
+                            className="w-full bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 font-semibold py-1.5 px-2.5 rounded text-[10px] transition-premium"
+                          >
+                            Restore to Version {ver.versionNumber}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -62,8 +62,8 @@ export default function ConfigPage() {
   };
 
   const [scheduleBreaks, setScheduleBreaks] = useState<{ name: string; afterPeriod: number; duration: number }[]>([
-    { name: 'Short Break', afterPeriod: 2, duration: 10 },
-    { name: 'Lunch Break', afterPeriod: 4, duration: 30 }
+    { name: 'Break', afterPeriod: 2, duration: 10 },
+    { name: 'Lunch', afterPeriod: 4, duration: 30 }
   ]);
   const [scheduleSaving, setScheduleSaving] = useState(false);
 

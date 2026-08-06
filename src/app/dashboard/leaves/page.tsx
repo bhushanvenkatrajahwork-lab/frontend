@@ -33,7 +33,7 @@ export default function LeavesPage() {
         // Principal/Admin reviews all pending and historical leaves
         const [pendingRes, allRes] = await Promise.all([
           api.get('/leaves/pending'),
-          api.get('/substitutions') // Sweep substitutions
+          api.get('/leaves') // Sweep all historical leaves
         ]);
         setPendingLeaves(pendingRes.data);
         setLeaves(allRes.data);
@@ -162,7 +162,7 @@ export default function LeavesPage() {
                 {pendingLeaves.map((leave) => (
                   <div key={leave._id} className="bg-slate-50 dark:bg-zinc-800/20 p-3.5 rounded-xl border border-slate-100 dark:border-zinc-800/40 text-xs space-y-1.5">
                     <div className="flex justify-between font-medium">
-                      <span className="text-slate-800 dark:text-white">Teacher ID: {leave.teacherId?.employeeId}</span>
+                      <span className="text-slate-800 dark:text-white">Teacher: {(leave.teacherId?.userId as any)?.name || leave.teacherId?.employeeId}</span>
                       <span className="bg-indigo-50 text-indigo-600 dark:bg-indigo-950/20 px-2 py-0.5 rounded text-[10px] uppercase font-medium">{leave.type}</span>
                     </div>
                     <p className="text-slate-500">Dates: {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}</p>
@@ -217,7 +217,7 @@ export default function LeavesPage() {
                       <tr key={leave._id}>
                         {user?.role !== 'TEACHER' && (
                           <td className="py-4 font-semibold text-slate-900 dark:text-white">
-                            {leave.teacherId?.employeeId || 'Staff'}
+                            {(leave.teacherId?.userId as any)?.name || leave.teacherId?.employeeId || 'Staff'}
                           </td>
                         )}
                         <td className="py-4 text-slate-500">

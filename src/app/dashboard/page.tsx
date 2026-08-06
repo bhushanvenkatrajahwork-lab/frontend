@@ -343,31 +343,33 @@ export default function DashboardOverview() {
         {/* PERSONAL SCHEDULE - FULL WIDTH */}
         <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
           <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4">My Weekly Schedule</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full table-fixed min-w-[800px] border-collapse border border-slate-400 dark:border-zinc-600">
+          <div className="overflow-x-auto shadow-sm border border-slate-200 dark:border-zinc-800 rounded-xl">
+            <table className="w-full table-fixed min-w-[800px] border-collapse text-xs">
               <thead>
-                <tr className="text-slate-500 text-xs font-medium uppercase bg-slate-50/50 dark:bg-zinc-800/30">
-                  <th className="py-3 text-center w-20 border border-slate-400 dark:border-zinc-600">Day</th>
+                <tr className="text-slate-500 font-medium uppercase bg-slate-100/50 dark:bg-zinc-800/50">
+                  <th className="py-4 text-center w-24 border border-slate-300 dark:border-zinc-600">Day</th>
                   {periods.map((p) => (
-                    <th key={p} className="py-3 text-center border border-slate-400 dark:border-zinc-600">P{p + 1}</th>
+                    <th key={p} className="py-4 text-center border border-slate-300 dark:border-zinc-600">P{p + 1}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {days.map((day) => (
-                  <tr key={day} className="text-xs">
-                    <td className="py-3 text-center font-semibold text-slate-800 dark:text-white border border-slate-400 dark:border-zinc-600 bg-slate-50/20 dark:bg-zinc-800/10">{day.substring(0, 3)}</td>
+                  <tr key={day}>
+                    <td className="py-4 text-center font-bold text-slate-800 dark:text-white border border-slate-300 dark:border-zinc-600 bg-slate-50/20 dark:bg-zinc-800/10 align-middle">
+                      {day.substring(0, 3)}
+                    </td>
                     {periods.map((p) => {
                       const slot = getSlotDetails(day, p);
                       return (
-                        <td key={p} className="py-2 px-1 border border-slate-400 dark:border-zinc-600">
+                        <td key={p} className="p-2 border border-slate-300 dark:border-zinc-600 align-middle">
                           {slot ? (
-                            <div className="bg-indigo-50/70 dark:bg-indigo-950/20 border border-slate-400 dark:border-zinc-500 p-2.5 rounded-lg text-center space-y-1">
-                              <p className="font-semibold text-indigo-700 dark:text-indigo-400 text-[11px]">{slot.className?.replace('DEFAULT', '').trim()}</p>
-                              <p className="text-[10px] text-slate-500 truncate">{slot.isLab ? 'Lab Session' : 'Theory'}</p>
+                            <div className="bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 p-3 rounded-lg text-center flex flex-col justify-center min-w-0 space-y-1.5 min-h-[56px] shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
+                              <p className="font-bold text-indigo-700 dark:text-indigo-400 text-[11.5px] truncate">{slot.className?.replace('DEFAULT', '').trim()}</p>
+                              <p className="text-[10px] text-slate-500 font-medium truncate">{slot.isLab ? 'Lab Session' : 'Theory'}</p>
                             </div>
                           ) : (
-                            <div className="bg-slate-50 dark:bg-zinc-800/20 border border-dashed border-slate-400 dark:border-zinc-500 p-2.5 rounded-lg text-center text-[11px] text-slate-400 h-full flex items-center justify-center min-h-[46px]">
+                            <div className="bg-slate-50/50 dark:bg-zinc-800/10 border border-dashed border-slate-300 dark:border-zinc-600 p-3 rounded-lg text-center text-[11px] text-slate-400 flex items-center justify-center min-h-[56px]">
                               Free
                             </div>
                           )}
