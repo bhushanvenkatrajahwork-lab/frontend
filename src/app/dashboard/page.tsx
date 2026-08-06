@@ -344,30 +344,30 @@ export default function DashboardOverview() {
         <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-xs">
           <h2 className="text-base font-semibold text-slate-800 dark:text-white mb-4">My Weekly Schedule</h2>
           <div className="overflow-x-auto">
-            <table className="w-full table-fixed min-w-[800px] border-collapse">
+            <table className="w-full table-fixed min-w-[800px] border-collapse border border-slate-400 dark:border-zinc-600">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-zinc-850 text-slate-400 text-xs font-medium uppercase">
-                  <th className="pb-3 text-left w-20">Day</th>
+                <tr className="text-slate-500 text-xs font-medium uppercase bg-slate-50/50 dark:bg-zinc-800/30">
+                  <th className="py-3 text-center w-20 border border-slate-400 dark:border-zinc-600">Day</th>
                   {periods.map((p) => (
-                    <th key={p} className="pb-3 text-center">P{p + 1}</th>
+                    <th key={p} className="py-3 text-center border border-slate-400 dark:border-zinc-600">P{p + 1}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-zinc-850">
+              <tbody>
                 {days.map((day) => (
                   <tr key={day} className="text-xs">
-                    <td className="py-3 font-semibold text-slate-800 dark:text-white">{day.substring(0, 3)}</td>
+                    <td className="py-3 text-center font-semibold text-slate-800 dark:text-white border border-slate-400 dark:border-zinc-600 bg-slate-50/20 dark:bg-zinc-800/10">{day.substring(0, 3)}</td>
                     {periods.map((p) => {
                       const slot = getSlotDetails(day, p);
                       return (
-                        <td key={p} className="py-2 px-1">
+                        <td key={p} className="py-2 px-1 border border-slate-400 dark:border-zinc-600">
                           {slot ? (
-                            <div className="bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 p-2.5 rounded-lg text-center space-y-1">
-                              <p className="font-semibold text-indigo-700 dark:text-indigo-400 text-[11px]">{slot.className}</p>
+                            <div className="bg-indigo-50/70 dark:bg-indigo-950/20 border border-slate-400 dark:border-zinc-500 p-2.5 rounded-lg text-center space-y-1">
+                              <p className="font-semibold text-indigo-700 dark:text-indigo-400 text-[11px]">{slot.className?.replace('DEFAULT', '').trim()}</p>
                               <p className="text-[10px] text-slate-500 truncate">{slot.isLab ? 'Lab Session' : 'Theory'}</p>
                             </div>
                           ) : (
-                            <div className="bg-slate-50 dark:bg-zinc-800/20 border border-dashed border-slate-200 dark:border-zinc-800 p-2.5 rounded-lg text-center text-[11px] text-slate-400 h-full flex items-center justify-center min-h-[46px]">
+                            <div className="bg-slate-50 dark:bg-zinc-800/20 border border-dashed border-slate-400 dark:border-zinc-500 p-2.5 rounded-lg text-center text-[11px] text-slate-400 h-full flex items-center justify-center min-h-[46px]">
                               Free
                             </div>
                           )}

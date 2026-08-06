@@ -15,7 +15,8 @@ import {
   Menu,
   X,
   UserCheck,
-  ChevronLeft
+  ChevronLeft,
+  Bell
 } from 'lucide-react';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -70,6 +71,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       path: '/dashboard',
       icon: LayoutDashboard,
       roles: ['SCHOOL_ADMIN', 'PRINCIPAL', 'TEACHER']
+    },
+    {
+      name: 'Notifications',
+      path: '/dashboard/notifications',
+      icon: Bell,
+      roles: ['TEACHER']
     },
     {
       name: 'School Configuration',
